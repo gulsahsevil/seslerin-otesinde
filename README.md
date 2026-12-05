@@ -1,1339 +1,359 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light" data-contrast="normal">
+<html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Seslerin Ötesinde — Türk İşaret Dili ve Erişilebilir İletişim Platformu</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
-  <style>
-    :root {
-      --bg-cream: #fbf8f3;
-      --bg-surface: #ffffff;
-      --bg-soft: #f2ebff;
-      --ink-main: #18132d;
-      --ink-muted: #524c70;
-      --border-subtle: rgba(24, 19, 45, 0.12);
-      --purple: #7c4dff;
-      --lavender: #b794f6;
-      --turquoise: #00b4b6;
-      --coral: #ff6b6b;
-      --peach: #ff9f68;
-      --mint: #12b886;
-      --gold: #f59f00;
-      --grad-hero: linear-gradient(135deg, #6936f5 0%, #00b4b6 52%, #ff6b6b 100%);
-      --grad-soft-1: linear-gradient(135deg, rgba(124,77,255,0.12), rgba(183,148,246,0.22));
-      --grad-soft-2: linear-gradient(135deg, rgba(0,180,182,0.12), rgba(124,77,255,0.12));
-      --grad-soft-3: linear-gradient(135deg, rgba(255,107,107,0.12), rgba(255,159,104,0.22));
-      --shadow-sm: 0 8px 24px rgba(42, 24, 98, 0.07);
-      --shadow-md: 0 16px 40px rgba(42, 24, 98, 0.14);
-      --shadow-lg: 0 26px 68px rgba(42, 24, 98, 0.2);
-      --radius-sm: 12px;
-      --radius-md: 20px;
-      --radius-lg: 28px;
-      --radius-pill: 999px;
-      --font-scale: 1;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    [data-theme="dark"] {
-      --bg-cream: #080e23;
-      --bg-surface: #111b3a;
-      --bg-soft: #18254d;
-      --ink-main: #f5f7ff;
-      --ink-muted: #b5c0e0;
-      --border-subtle: rgba(245, 247, 255, 0.16);
-      --grad-hero: linear-gradient(135deg, #4322a3 0%, #077480 52%, #ad3b4c 100%);
-      --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.34);
-      --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.48);
-      --shadow-lg: 0 26px 68px rgba(0, 0, 0, 0.64);
-    }
-
-    [data-contrast="high"] {
-      --bg-cream: #ffffff;
-      --bg-surface: #ffffff;
-      --bg-soft: #eef2ff;
-      --ink-main: #000000;
-      --ink-muted: #111827;
-      --border-subtle: #000000;
-    }
-
-    [data-theme="dark"][data-contrast="high"] {
-      --bg-cream: #000000;
-      --bg-surface: #040712;
-      --bg-soft: #101730;
-      --ink-main: #ffffff;
-      --ink-muted: #f3f4f6;
-      --border-subtle: #ffffff;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { font-size: calc(16px * var(--font-scale)); scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background: var(--bg-cream);
-      color: var(--ink-main);
-      line-height: 1.7;
-      overflow-x: hidden;
-      transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
-    }
-
-    :focus-visible { outline: 3px solid var(--turquoise); outline-offset: 3px; }
-    .container { width: min(1240px, 92vw); margin-inline: auto; }
-
-    /* Erişilebilirlik Çubuğu */
-    .a11y-bar {
-      background: var(--bg-soft); border-bottom: 1px solid var(--border-subtle);
-      padding: 6px 0; font-size: 0.82rem;
-    }
-    .a11y-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .a11y-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .a11y-btn {
-      background: var(--bg-surface); color: var(--ink-main); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-pill); padding: 4px 10px; font-size: 0.78rem; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.2s var(--ease);
-    }
-    .a11y-btn:hover, .a11y-btn[aria-pressed="true"] { background: var(--purple); color: #fff; border-color: transparent; }
-
-    /* Üst Menü */
-    .navbar {
-      position: sticky; top: 0; z-index: 100;
-      backdrop-filter: blur(14px);
-      background: color-mix(in srgb, var(--bg-surface) 86%, transparent);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 12px; }
-    .brand {
-      display: inline-flex; align-items: center; gap: 10px; color: var(--ink-main);
-      font-weight: 800; cursor: pointer; background: none; border: none; padding: 0; text-align: left;
-    }
-    .brand-logo {
-      width: 44px; height: 44px; border-radius: 14px; background: var(--grad-hero);
-      display: grid; place-items: center; color: #fff; box-shadow: var(--shadow-sm);
-      animation: floatGentle 4.5s ease-in-out infinite;
-    }
-    .brand-title { font-size: 1.02rem; display: block; }
-    .brand-sub { font-size: 0.72rem; color: var(--ink-muted); font-weight: 600; display: block; }
-
-    .nav-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-    .nav-tab {
-      background: transparent; border: none; color: var(--ink-main); font-weight: 700;
-      font-size: 0.84rem; padding: 8px 11px; border-radius: var(--radius-pill); cursor: pointer;
-      transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
-    }
-    .nav-tab:hover { background: var(--bg-soft); color: var(--purple); transform: translateY(-1px); }
-    .nav-tab.active { background: var(--grad-hero); color: #fff; box-shadow: var(--shadow-sm); }
-
-    .xp-badge {
-      background: linear-gradient(135deg, var(--purple), var(--coral));
-      color: #fff; padding: 6px 14px; border-radius: var(--radius-pill);
-      font-weight: 800; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px;
-      border: none; cursor: pointer; white-space: nowrap;
-    }
-
-    .menu-toggle {
-      display: none; background: var(--bg-soft); border: 1px solid var(--border-subtle);
-      color: var(--ink-main); border-radius: var(--radius-sm); padding: 8px 10px; cursor: pointer;
-    }
-
-    /* Sayfalar & Animasyonlar */
-    .page-view { display: none; animation: pageEnter 0.42s var(--ease); padding: 32px 0 64px; }
-    .page-view.active { display: block; }
-
-    @keyframes pageEnter {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes floatGentle {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-    @keyframes handWave {
-      0%, 100% { transform: rotate(-10deg) scale(1); }
-      50% { transform: rotate(12deg) scale(1.07); }
-    }
-    @keyframes pulseRing {
-      0% { transform: scale(0.75); opacity: 0.85; }
-      100% { transform: scale(1.7); opacity: 0; }
-    }
-    @keyframes blobDrift {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(28px, -18px) scale(1.1); }
-    }
-
-    .hero-box {
-      position: relative; overflow: hidden; border-radius: var(--radius-lg);
-      padding: 36px; background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-lg); margin-bottom: 26px;
-    }
-    .blob {
-      position: absolute; border-radius: 50%; filter: blur(55px); opacity: 0.36; pointer-events: none;
-      animation: blobDrift 11s ease-in-out infinite alternate;
-    }
-    .blob-1 { width: 290px; height: 290px; background: var(--lavender); top: -70px; left: -60px; }
-    .blob-2 { width: 330px; height: 330px; background: var(--turquoise); bottom: -80px; right: -50px; animation-delay: 2s; }
-    .blob-3 { width: 230px; height: 230px; background: var(--peach); top: 20%; left: 48%; animation-delay: 4s; }
-
-    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.25fr 0.92fr; gap: 28px; align-items: center; }
-
-    .pill-tag {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px;
-      border-radius: var(--radius-pill); font-size: 0.78rem; font-weight: 800;
-      background: var(--bg-soft); color: var(--purple); border: 1px solid var(--border-subtle);
-    }
-    .grad-text { background: var(--grad-hero); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    h1 { font-size: clamp(2rem, 4.3vw, 3.3rem); line-height: 1.12; margin: 12px 0; letter-spacing: -0.03em; }
-    h2 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); margin: 6px 0; letter-spacing: -0.02em; }
-    h3 { margin: 8px 0 6px; font-size: 1.15rem; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      border: none; border-radius: var(--radius-pill); padding: 11px 20px; font-weight: 700;
-      font-size: 0.92rem; cursor: pointer; transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--coral)); color: #fff; }
-    .btn-teal { background: linear-gradient(135deg, var(--turquoise), var(--purple)); color: #fff; }
-    .btn-peach { background: linear-gradient(135deg, var(--peach), var(--coral)); color: #fff; }
-    .btn-ghost { background: var(--bg-surface); color: var(--ink-main); border: 1px solid var(--border-subtle); }
-    .btn-sm { padding: 7px 14px; font-size: 0.84rem; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-
-    .card {
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm);
-      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-      position: relative; overflow: hidden;
-    }
-    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
-    .card-purple { background: var(--grad-soft-1), var(--bg-surface); border-top: 4px solid var(--purple); }
-    .card-teal { background: var(--grad-soft-2), var(--bg-surface); border-top: 4px solid var(--turquoise); }
-    .card-coral { background: var(--grad-soft-3), var(--bg-surface); border-top: 4px solid var(--coral); }
-    .card-peach { background: var(--grad-soft-3), var(--bg-surface); border-top: 4px solid var(--peach); }
-
-    .manifesto-card {
-      background: linear-gradient(135deg, rgba(124,77,255,0.1), rgba(0,180,182,0.1), rgba(255,107,107,0.1)), var(--bg-surface);
-      border: 1px solid var(--border-subtle); border-left: 6px solid var(--turquoise);
-      border-radius: var(--radius-md); padding: 22px 24px; margin: 18px 0;
-    }
-
-    /* Animasyonlu Hareket Sahnesi & Medya Kutusu */
-    .anim-sign-box {
-      border-radius: var(--radius-md); background: var(--grad-hero); color: #fff;
-      padding: 16px; margin: 12px 0; position: relative; overflow: hidden;
-    }
-    .anim-ring {
-      position: absolute; width: 92px; height: 92px; border: 2px solid rgba(255,255,255,0.42);
-      border-radius: 50%; animation: pulseRing 2.6s infinite;
-    }
-    .waving-hand {
-      width: 54px; height: 54px; border-radius: 18px; background: rgba(255,255,255,0.22);
-      display: grid; place-items: center; animation: handWave 2.2s ease-in-out infinite;
-      position: relative; z-index: 1;
-    }
-    .motion-pill {
-      display: inline-block; margin-top: 8px; padding: 5px 11px; border-radius: var(--radius-pill);
-      background: rgba(0, 0, 0, 0.25); font-size: 0.78rem; font-weight: 700; position: relative; z-index: 1;
-    }
-    video.sign-video {
-      width: 100%; max-height: 180px; border-radius: var(--radius-sm);
-      background: #0d1326; margin-top: 10px; display: block;
-    }
-
-    .warn-chip {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 700;
-      padding: 4px 10px; border-radius: var(--radius-pill);
-      background: rgba(255, 107, 107, 0.16); color: var(--coral);
-    }
-    .ok-chip {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 700;
-      padding: 4px 10px; border-radius: var(--radius-pill);
-      background: rgba(18, 184, 134, 0.16); color: var(--mint);
-    }
-
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
-    .chip {
-      background: var(--bg-surface); color: var(--ink-main); border: 1px solid var(--border-subtle);
-      padding: 7px 14px; border-radius: var(--radius-pill); font-size: 0.84rem; font-weight: 700;
-      cursor: pointer; transition: 0.2s var(--ease);
-    }
-    .chip.active { background: var(--purple); color: #fff; border-color: transparent; }
-
-    input[type="text"] {
-      width: 100%; padding: 11px 14px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--ink-main);
-      font-family: inherit; font-size: 0.92rem;
-    }
-
-    .scene-banner {
-      border-radius: var(--radius-md); padding: 22px; color: #fff;
-      background: var(--grad-hero); margin-bottom: 18px;
-    }
-    .scene-badge-anim {
-      width: 58px; height: 58px; border-radius: 18px; background: rgba(255,255,255,0.22);
-      display: grid; place-items: center; flex-shrink: 0; animation: floatGentle 3.2s ease-in-out infinite;
-    }
-    .feedback-box {
-      border-radius: var(--radius-md); padding: 18px; margin-top: 16px;
-      border: 1px solid var(--border-subtle); background: var(--bg-soft);
-    }
-
-    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
-    .mem-card {
-      min-height: 110px; border-radius: var(--radius-sm); border: 2px solid var(--border-subtle);
-      background: var(--grad-hero); color: #fff; font-weight: 800; font-size: 0.9rem;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; padding: 10px; text-align: center; transition: transform 0.25s var(--ease);
-    }
-    .mem-card.revealed { background: var(--bg-surface); color: var(--ink-main); border-color: var(--turquoise); }
-    .mem-card.matched { background: rgba(18, 184, 134, 0.16); color: var(--ink-main); border-color: var(--mint); }
-
-    .badge-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
-      border-radius: var(--radius-pill); background: var(--bg-soft); border: 1px solid var(--border-subtle);
-      font-weight: 700; font-size: 0.85rem; margin: 4px;
-    }
-
-    .toast {
-      position: fixed; bottom: 22px; right: 22px; z-index: 300;
-      background: var(--ink-main); color: var(--bg-cream); padding: 12px 18px;
-      border-radius: var(--radius-pill); font-weight: 700; font-size: 0.88rem;
-      box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(14px);
-      pointer-events: none; transition: 0.28s var(--ease);
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    footer {
-      background: var(--bg-soft); border-top: 1px solid var(--border-subtle);
-      padding: 28px 0; font-size: 0.86rem; color: var(--ink-muted);
-    }
-
-    @media (max-width: 980px) {
-      .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: repeat(2, 1fr); }
-      .menu-toggle { display: inline-flex; }
-      .nav-tabs {
-        display: none; position: absolute; top: 72px; left: 0; right: 0;
-        background: var(--bg-surface); padding: 14px; border-bottom: 1px solid var(--border-subtle);
-        box-shadow: var(--shadow-md);
-      }
-      .nav-tabs.open { display: flex; }
-    }
-    @media (max-width: 560px) {
-      .grid-4, .memory-grid { grid-template-columns: 1fr 1fr; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seslerin Ötesinde | Türk İşaret Dili ve Erişilebilir İletişim</title>
+<meta name="description" content="Her işaret bir anlam, her iletişim bir köprü.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf8f3;--card:#fff;--ink:#221d3d;--soft:#5d5878;--line:#e9e3f3;--mor:#6d4bd0;--lav:#b9a4f5;--tur:#0f9f9a;--mer:#ff6f61;--tur2:#ffb067;--btn:#fff;--sh:0 10px 30px rgba(74,50,150,.12)}
+html[data-theme=dark]{--bg:#0e1230;--card:#181e47;--ink:#f2efff;--soft:#bfbadf;--line:#303769;--mor:#b9a4f5;--tur:#4fd6cf;--mer:#ff8d82;--btn:#14112b;--sh:0 10px 30px rgba(0,0,0,.35)}
+html.hc{--bg:#000;--card:#000;--ink:#fff;--soft:#fff;--line:#fff;--mor:#ffe600;--tur:#00ffff;--mer:#ffb3ab;--lav:#ffe600;--btn:#000;--sh:none}
+html.hc .grad,html.hc .hero,html.hc .cat{background:#000!important;color:#fff!important;border:2px solid #fff;-webkit-text-fill-color:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;overflow-x:hidden}
+html.readable body{font-family:Verdana,Arial,sans-serif;letter-spacing:.03em;word-spacing:.08em}
+html.calm *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.2}
+h2{font-size:clamp(1.6rem,4vw,2.3rem);margin:2.2rem 0 .6rem}
+h3{font-size:1.15rem;margin-bottom:.35rem}
+p{margin:.35rem 0}.soft{color:var(--soft)}
+a{color:var(--mor)}
+:focus-visible{outline:3px solid var(--mer);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:.5rem 1rem;z-index:99}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:auto;padding:.6rem 16px;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.55rem;text-decoration:none;color:var(--ink);font:800 1.15rem Fraunces,Georgia,serif;margin-right:auto}
+nav{display:flex;flex-wrap:wrap;gap:.2rem;width:100%}
+nav a{padding:.35rem .75rem;border-radius:99px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.92rem}
+nav a:hover{background:var(--line)}
+nav a[aria-current=page]{background:var(--mor);color:var(--btn)}
+#menuBtn{display:none}
+@media(max-width:860px){#menuBtn{display:inline-flex}nav{display:none;flex-direction:column}nav.open{display:flex}}
+button,.btn{font:800 .95rem Nunito,system-ui,sans-serif;border:2px solid var(--mor);background:var(--mor);color:var(--btn);padding:.55rem 1.1rem;border-radius:99px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;justify-content:center;transition:transform .2s,box-shadow .2s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.ghost{background:transparent;color:var(--mor)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+main{max-width:1180px;margin:auto;padding:16px 16px 60px;min-height:70vh;animation:in .45s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{position:relative;overflow:hidden;border-radius:34px;padding:clamp(1.5rem,5vw,4rem);color:#fff;background:linear-gradient(120deg,#4b2aa8,#7b52d9,#0b8f93,#d9536a);background-size:300% 300%;animation:flow 14s ease infinite;display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;align-items:center}
+@keyframes flow{50%{background-position:100% 50%}}
+.hero h1{font-size:clamp(2.2rem,7vw,4.4rem)}
+.hero .btn{background:#fff;color:#35207d;border-color:#fff}
+.hero .btn.alt{background:transparent;color:#fff}
+.hero svg{width:100%;max-width:360px;justify-self:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.quote{font:600 1.25rem Fraunces,Georgia,serif;font-style:italic;min-height:3.4em;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:1rem;margin-top:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:1.2rem;box-shadow:var(--sh);transition:transform .25s}
+.card.lift:hover{transform:translateY(-6px) rotate(-.4deg)}
+.cat{display:block;color:#fff;text-decoration:none;border-radius:22px;padding:1.2rem;box-shadow:var(--sh);transition:transform .25s;border:0;text-align:left}
+.cat:hover{transform:translateY(-6px)}
+.c0{background:linear-gradient(135deg,#6d4bd0,#8d63d8)}.c1{background:linear-gradient(135deg,#087f83,#14788f)}.c2{background:linear-gradient(135deg,#c93f55,#d4564a)}.c3{background:linear-gradient(135deg,#b45309,#a8481c)}
+.big{font-size:2.4rem;display:block}
+.float{display:inline-block;animation:bob 3.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.chips button{padding:.35rem .8rem;font-size:.85rem}
+input,select{font:inherit;padding:.7rem 1rem;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.media{aspect-ratio:16/10;border-radius:16px;border:2px dashed var(--lav);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;margin:.6rem 0;padding:.4rem;font-size:.85rem}
+.media iframe,.media video,.media img{width:100%;height:100%;border:0;object-fit:contain}
+.tag{display:inline-block;font-size:.75rem;font-weight:800;padding:.15rem .6rem;border-radius:99px;border:2px solid var(--mer);color:var(--ink)}
+.tag.ok{border-color:var(--tur)}
+.opt{display:flex;width:100%;text-align:left;justify-content:flex-start;margin:.45rem 0;border-radius:16px;background:transparent;color:var(--ink);border-color:var(--lav)}
+.opt.good{border-color:var(--tur);background:rgba(20,184,166,.2)}.opt.bad{border-color:var(--mer);background:rgba(255,111,97,.2)}
+.opt:disabled{opacity:.95}
+.scene{width:100%;max-height:260px;border-radius:18px;background:linear-gradient(rgba(185,164,245,.35),rgba(255,176,103,.25))}
+.person{animation:bob 4s ease-in-out infinite}.p2{animation-delay:-2s}
+.pop{animation:pop .5s}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.bubble{transform-origin:center;transform-box:fill-box}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:.6rem}
+.tile{min-height:95px;border-radius:16px;font-size:.85rem;overflow-wrap:anywhere;padding:.4rem}
+.progress{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--mor),var(--tur),var(--mer));transition:width .6s}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.8rem 1rem;margin:.55rem 0}
+summary{cursor:pointer;font-weight:800}
+.badge{text-align:center}.badge.off{filter:grayscale(1);opacity:.5}
+ul{padding-left:1.2rem}
+#a11y{position:fixed;right:12px;bottom:70px;z-index:30;width:min(290px,calc(100vw - 24px));display:none}
+#a11y.open{display:block}#a11y button{width:100%;margin-top:.4rem}
+#a11yBtn{position:fixed;right:12px;bottom:12px;z-index:30}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1.1rem;border-radius:99px;display:none;z-index:40;max-width:90vw;text-align:center}
+footer{background:var(--card);border-top:1px solid var(--line);padding:2rem 16px 90px;text-align:center}
+</style>
 </head>
 <body>
-  <!-- Erişilebilirlik Çubuğu -->
-  <div class="a11y-bar" aria-label="Erişilebilirlik ve tema ayarları">
-    <div class="container a11y-inner">
-      <span><strong>Seslerin Ötesinde</strong> — Her işaret bir anlam, her iletişim bir köprü.</span>
-      <div class="a11y-controls">
-        <button id="themeBtn" class="a11y-btn" type="button" aria-pressed="false">
-          <i data-lucide="moon"></i> Gece Modu
-        </button>
-        <button id="contrastBtn" class="a11y-btn" type="button" aria-pressed="false">
-          <i data-lucide="contrast"></i> Yüksek Kontrast
-        </button>
-        <button class="a11y-btn" type="button" onclick="setFontScale(-0.1)">A-</button>
-        <button class="a11y-btn" type="button" onclick="setFontScale(0)">A</button>
-        <button class="a11y-btn" type="button" onclick="setFontScale(0.1)">A+</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Üst Menü -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <button type="button" class="brand" onclick="openPage('home')">
-        <div class="brand-logo" aria-hidden="true"><i data-lucide="hand"></i></div>
-        <div>
-          <span class="brand-title">Seslerin Ötesinde</span>
-          <span class="brand-sub">TİD &amp; Erişilebilir İletişim</span>
-        </div>
-      </button>
-
-      <button id="menuBtn" class="menu-toggle" type="button" aria-expanded="false" aria-label="Menüyü aç">
-        <i data-lucide="menu"></i>
-      </button>
-
-      <nav id="navTabs" class="nav-tabs" aria-label="Bölümler">
-        <button type="button" class="nav-tab active" data-page="home" onclick="openPage('home')">Ana Sayfa</button>
-        <button type="button" class="nav-tab" data-page="academy" onclick="openPage('academy')">TİD Akademisi</button>
-        <button type="button" class="nav-tab" data-page="scenarios" onclick="openPage('scenarios')">Senaryolar</button>
-        <button type="button" class="nav-tab" data-page="games" onclick="openPage('games')">Oyunlar</button>
-        <button type="button" class="nav-tab" data-page="comm" onclick="openPage('comm')">İletişim</button>
-        <button type="button" class="nav-tab" data-page="aware" onclick="openPage('aware')">Farkındalık</button>
-        <button type="button" class="nav-tab" data-page="library" onclick="openPage('library')">Kütüphane</button>
-        <button type="button" class="nav-tab" data-page="dashboard" onclick="openPage('dashboard')">Panelim</button>
-        <button type="button" class="nav-tab" data-page="about" onclick="openPage('about')">Hakkımızda</button>
-      </nav>
-
-      <button type="button" class="xp-badge" onclick="openPage('dashboard')">
-        <i data-lucide="sparkles"></i>
-        <span id="navXp">120 Puan</span>
-      </button>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- ==================== A. ANA SAYFA ==================== -->
-    <section id="page-home" class="page-view active">
-      <div class="hero-box">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
-        <div class="hero-grid">
-          <div>
-            <span class="pill-tag"><i data-lucide="sparkles"></i> Üniversite Düzeyi Erişilebilirlik &amp; TİD Platformu</span>
-            <h1>Her işaret bir anlam, <span class="grad-text">her iletişim bir köprü.</span></h1>
-            <p style="color:var(--ink-muted);margin-bottom:18px;">
-              Türk İşaret Dili (TİD) temelli öğrenme kartları, gerçek hayat iletişim senaryoları, 8 interaktif oyun, indirilebilir PDF kaynaklar ve kişisel gelişim paneliyle erişilebilir yaşamı güçlendirelim.
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <button type="button" class="btn btn-primary" onclick="openPage('academy')">
-                <i data-lucide="graduation-cap"></i> TİD Akademisi
-              </button>
-              <button type="button" class="btn btn-teal" onclick="openPage('scenarios')">
-                <i data-lucide="message-circle-heart"></i> Senaryoları Başlat
-              </button>
-              <button type="button" class="btn btn-peach" onclick="openPage('games')">
-                <i data-lucide="gamepad-2"></i> 8 Oyun Merkezi
-              </button>
-            </div>
-          </div>
-
-          <div class="card card-purple">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span class="pill-tag"><i data-lucide="calendar-heart"></i> Günün İşareti</span>
-              <span class="warn-chip"><i data-lucide="shield-alert"></i> Video Doğrulama Slotlu</span>
-            </div>
-            <div class="anim-sign-box" style="min-height:175px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
-              <div class="anim-ring"></div>
-              <div class="waving-hand"><i data-lucide="hand-metal" style="width:28px;height:28px;"></i></div>
-              <strong style="font-size:1.25rem;margin-top:10px;position:relative;z-index:1;">ANLAMAK &amp; PAYLAŞMAK</strong>
-              <span class="motion-pill">Hareket &amp; Yüz İfadesi: Açık, odaklanmış bakış + akıcı el hareketi</span>
-            </div>
-            <p style="font-size:0.88rem;color:var(--ink-muted);margin:0 0 12px;">
-              Gerçek TİD video dosyalarını <code>assets/videos/</code> içine ekleyerek oynatıcıyı aktif hale getirebilirsin; doğrulama bekleyen hareketlerde el duruşu ve mimik kılavuzu açıkça gösterilir.
-            </p>
-            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="addXP(15, 'Günün işareti incelendi')">
-              <i data-lucide="check"></i> Günün İşaretini Kaydet (+15 Puan)
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="manifesto-card">
-        <div class="pill-tag" style="margin-bottom:8px;"><i data-lucide="feather"></i> Seslerin Ötesinde — Motto &amp; Çağrı</div>
-        <p style="margin:0;font-size:0.98rem;">
-          <strong>Her işaret bir anlam, her iletişim bir köprü.</strong> Seslerin ötesinde; yalnızca kelimelerin değil, bakışların, yüz ifadelerinin, beden dilinin ve gönülden uzanan ellerin kurduğu canlı bir dünya var. İşaret dili bir eksikliğin telafisi değil; kendi kuralları, kültürü ve şiirselliği olan yaşayan bir dildir. İletişim tek taraflı bir sesleniş değil, karşılıklı anlama ve saygı çabasıdır. Bu köprüyü kurduğumuzda eşit katılım, erişilebilirlik, eğitim ve çocuk hakları gündelik hayatın gerçek bir parçasına dönüşür.
-        </p>
-      </div>
-
-      <div class="grid-4" style="margin:24px 0;">
-        <div class="card card-purple">
-          <div style="font-size:1.9rem;font-weight:800;color:var(--purple);">12</div>
-          <strong>TİD Kategorisi</strong>
-          <p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-muted);">Parmak alfabesinden sağlığa kadar.</p>
-        </div>
-        <div class="card card-teal">
-          <div style="font-size:1.9rem;font-weight:800;color:var(--turquoise);">8</div>
-          <strong>Yaşam Senaryosu</strong>
-          <p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-muted);">Günlük ortamlarda etkileşimli hikâyeler.</p>
-        </div>
-        <div class="card card-coral">
-          <div style="font-size:1.9rem;font-weight:800;color:var(--coral);">8</div>
-          <strong>İnteraktif Oyun</strong>
-          <p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-muted);">Puanlı testler, hafıza ve yarışmalar.</p>
-        </div>
-        <div class="card card-peach">
-          <div id="homeXpStat" style="font-size:1.9rem;font-weight:800;color:var(--peach);">120 Puan</div>
-          <strong>Güncel Puanın</strong>
-          <p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-muted);">LocalStorage ile tarayıcıda kayıtlı.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== B. TÜRK İŞARET DİLİ AKADEMİSİ ==================== -->
-    <section id="page-academy" class="page-view">
-      <div class="pill-tag"><i data-lucide="graduation-cap"></i> Türk İşaret Dili (TİD) Akademisi</div>
-      <h2>12 Kategorili TİD Öğrenme Alanı</h2>
-      <p style="color:var(--ink-muted);max-width:860px;">
-        Bu bölümde yalnızca Türk İşaret Dili (TİD) esas alınır. Gerçek video dosyalarını <code>assets/videos/</code> klasörüne koyduğunda oynatıcı doğrudan çalışır; doğrulanmamış veya video eklenmemiş kartlarda <strong>doğrulama gerektiği</strong> belirtilir ve <strong>hareket yönü + el duruşu + yüz ifadesi</strong> kılavuzu animasyonlu sahneyle sunulur.
-      </p>
-
-      <div class="grid-2" style="margin:16px 0 10px;">
-        <input id="academySearch" type="text" placeholder="Kelime, kategori veya hareket açıklaması ara..." oninput="renderAcademy()" />
-        <button type="button" id="favOnlyBtn" class="btn btn-ghost" onclick="toggleFavFilter()">
-          <i data-lucide="heart"></i> Yalnızca Favorilerim (<span id="favCountLabel">0</span>)
-        </button>
-      </div>
-
-      <div id="categoryChips" class="chip-row"></div>
-      <div id="academyGrid" class="grid-3"></div>
-    </section>
-
-    <!-- ==================== C. GERÇEK HAYAT SENARYOLARI ==================== -->
-    <section id="page-scenarios" class="page-view">
-      <div class="pill-tag"><i data-lucide="theater"></i> Gerçek Hayat Senaryoları</div>
-      <h2>8 Ortamda Etkileşimli İletişim Hikâyeleri</h2>
-      <p style="color:var(--ink-muted);">Ortamı seç, durumu değerlendir; seçiminden sonra iletişim yaklaşımını, kaçınılması gerekenleri ve önerilen işaretlerin hareket/animasyon kartlarını gör.</p>
-
-      <div id="scenarioEnvChips" class="chip-row"></div>
-      <div id="scenarioStage" class="card card-teal"></div>
-    </section>
-
-    <!-- ==================== D. İNTERAKTİF OYUN MERKEZİ ==================== -->
-    <section id="page-games" class="page-view">
-      <div class="pill-tag"><i data-lucide="gamepad-2"></i> İnteraktif Oyun Merkezi</div>
-      <h2>8 Farklı Oyunla Öğrenmeni Pekiştir</h2>
-      <p style="color:var(--ink-muted);">Kartlarda ve sorularda yalnızca düz metin değil, hareket kılavuzu ve animasyonlu işaret sahneleri yer alır.</p>
-
-      <div class="grid-4" style="margin-bottom:20px;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="startGame('guess')">1. Kelime Tahmin</button>
-        <button type="button" class="btn btn-teal btn-sm" onclick="startGame('memory')">2. Hafıza Kartları</button>
-        <button type="button" class="btn btn-peach btn-sm" onclick="startGame('find')">3. Doğru Cevabı Bul</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="startGame('match')">4. Kelime Eşleştirme</button>
-        <button type="button" class="btn btn-teal btn-sm" onclick="startGame('quiz')">5. Çoktan Seçmeli TİD</button>
-        <button type="button" class="btn btn-peach btn-sm" onclick="startGame('timed')">6. Süreli Yarışma</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="startGame('scramble')">7. Karışık Kelimeler</button>
-        <button type="button" class="btn btn-teal btn-sm" onclick="startGame('daily')">8. Günün Sorusu</button>
-      </div>
-
-      <div id="gameContainer" class="card card-purple"></div>
-    </section>
-
-    <!-- ==================== E. DOĞRU İLETİŞİM REHBERİ ==================== -->
-    <section id="page-comm" class="page-view">
-      <div class="pill-tag"><i data-lucide="ear"></i> Doğru İletişim Rehberi</div>
-      <h2>İşitme Engelli Bireylerle Saygılı, Kapsayıcı ve Bilinçli İletişim</h2>
-      <p style="color:var(--ink-muted);max-width:860px;">
-        İletişim yalnızca kelimeleri art arda sıralamak değildir; karşımızdaki insanın alanına, diline, kimliğine ve rahat hissedeceği iletişime alan açmaktır. Aşağıdaki ilkeler gündelik hayatta güven ve eşitlik kurmanın temel adımlarıdır.
-      </p>
-
-      <div class="grid-2" style="margin-top:18px;">
-        <div class="card card-purple">
-          <h3>1. Dikkat Çekmenin Uygun Yolları</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            İşiten birine seslenir gibi arkadan aniden dokunmak veya sarsmak yerine, kişinin görüş alanındayken hafifçe el sallamak, bulunduğu masaya/zemine nazikçe dokunmak ya da ortam ışığını dikkat çekici ama rahatsız etmeyen biçimde kullanmak en sağlıklı yaklaşımdır. Görüş alanına girerken aceleci ve sert hareketlerden kaçınmak güven verir.
-          </p>
-        </div>
-        <div class="card card-teal">
-          <h3>2. İletişim Tercihini Sormak</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            İşitme engelli her bireyin iletişim geçmişi, işaret dili kullanma düzeyi, dudak okuma alışkanlığı veya yazılı iletişimi tercih etme biçimi farklı olabilir. Varsayımda bulunmak yerine "Nasıl iletişim kurmayı tercih edersiniz?" diye sormak, kişinin kendi deneyimine saygı duymanın en açık göstergesidir.
-          </p>
-        </div>
-        <div class="card card-coral">
-          <h3>3. Yazılı İletişimin Kullanılması</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            Yazılı not veya telefon ekranı kullanırken gereksiz karmaşık ifadeler yerine kısa, net ve anlaşılır cümleler kurmak önemlidir. Karşımızdaki kişiye yazıyı okuması ve yanıt vermesi için acele ettirmeden zaman tanımak, iletişimdeki gerilimi azaltır.
-          </p>
-        </div>
-        <div class="card card-peach">
-          <h3>4. İşaret Dili Tercümanının Rolü</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            Ortama bir işaret dili tercümanı eşlik ediyorsa muhatabınız yine işitme engelli bireydir. Tercümana dönüp "Ona söyle ki..." demek yerine doğrudan karşınızdaki kişinin gözlerinin içine bakarak konuşmak, tercümanın yalnızca iletişim köprüsü olarak görev yapmasını sağlar.
-          </p>
-        </div>
-        <div class="card card-purple">
-          <h3>5. Yüz İfadeleri ve Beden Dilinin Önemi</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            Türk İşaret Dili'nde yüz ifadeleri, kaş duruşu ve baş/beden hareketleri yalnızca süs değil, cümlenin anlamını ve duygu tonunu taşıyan dilbilgisel ve ifade edici unsurlardır. Bu nedenle konuşurken yüzünüzün görünür olması, gölgeli veya karanlık ortamlardan kaçınılması çok önemlidir.
-          </p>
-        </div>
-        <div class="card card-teal">
-          <h3>6. Yaygın İletişim Hataları ve Toplumsal Erişilebilirlik</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            Yüksek sesle bağırmak, ağzı abartılı açarak hecelemek veya iletişim kurmaktan çekinip geçiştirmek sık yapılan hatalardandır. Toplumsal erişilebilirlik ise yalnızca bireysel nezaketle sınırlı kalmaz; okullarda, hastanelerde, belediyelerde ve kamusal duyurularda görsel/altyazılı ve işaret dili erişiminin kalıcı hale gelmesiyle güçlenir.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== F. FARKINDALIK MERKEZİ ==================== -->
-    <section id="page-aware" class="page-view">
-      <div class="pill-tag"><i data-lucide="heart-handshake"></i> Farkındalık &amp; Haklar Merkezi</div>
-      <h2>Erişilebilirlik, Eşit Katılım, Çocuk &amp; Eğitim Hakları</h2>
-      <p style="color:var(--ink-muted);max-width:860px;">
-        Farkındalık, yalnızca bir gün hatırlanan sembolik mesajlar değil; hak temelli bir bakış açısıyla yaşamın her alanını herkes için açık ve adil kılma sorumluluğudur.
-      </p>
-
-      <div class="grid-2" style="margin-top:18px;">
-        <div class="card card-purple">
-          <h3>Erişilebilirlik ve Eşit Katılım</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            Bir bireyin toplumsal yaşama katılımını sınırlayan çoğu engel, tek başına bedensel özelliklerden değil; bilgiye, mekâna, eğitime ve iletişime erişememekten kaynaklanır. Erişilebilirlik sağlandığında işitme engelli bireyler yalnızca "yardım alan" konumunda değil; üreten, karar alan, paylaşan ve eşit yurttaş olarak toplumun tam merkezinde yer alır.
-          </p>
-        </div>
-        <div class="card card-coral">
-          <h3>Çocuk Hakları ve Eğitim Hakkı</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            Her çocuğun oyun oynama, kendini ifade etme, sevgi ve güven içinde büyüme ile nitelikli eğitime erişme hakkı vardır. İşitme engelli çocuklar için erken dönemde başlayan dil desteği, anlaşılır sınıf ortamı ve kapsayıcı yaklaşım; çocuğun özgüvenini, öğrenme sevincini ve akran ilişkilerini doğrudan besler.
-          </p>
-        </div>
-        <div class="card card-teal">
-          <h3>Sosyal Hizmet ve Toplumsal Destek</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            Sosyal hizmet yaklaşımı, insanı çevresiyle birlikte değerlendirir; aile içi iletişimi güçlendiren, okullar ve kamu kurumları arasında köprü kuran, ayrımcılığı görünür kılıp hak temelli çözümler üreten bütüncül bir bakış sunar. Toplumsal dayanışma güçlendiğinde hiçbir birey ve hiçbir aile kendini yalnız hissetmez.
-          </p>
-        </div>
-        <div class="card card-peach">
-          <h3>İşaret Dilinin Kültürel ve Toplumsal Önemi</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            Türk İşaret Dili, kendi söz varlığı, mekânsal anlatımı, mizahı ve kültürel belleğiyle yaşayan zengin bir dildir. İşiten bireylerin temel işaret dilini öğrenmeye ve doğru iletişim kurmaya istekli olması, toplumdaki görünmez duvarları incelten en insani adımlardan biridir.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== G. DİJİTAL KÜTÜPHANE (GERÇEK PDF) ==================== -->
-    <section id="page-library" class="page-view">
-      <div class="pill-tag"><i data-lucide="file-down"></i> Dijital Kütüphane</div>
-      <h2>İndirilebilir PDF Kaynaklar (jsPDF)</h2>
-      <p style="color:var(--ink-muted);">6 kaynağın tamamını tarayıcı üzerinden anında PDF olarak indirebilirsin.</p>
-
-      <div class="grid-3" style="margin-top:18px;">
-        <div class="card card-purple">
-          <h3>TİD Başlangıç Rehberi</h3>
-          <p style="color:var(--ink-muted);font-size:0.9rem;">Temel kavramlar, doğrulama ilkeleri ve başlangıç çalışma notları.</p>
-          <button type="button" class="btn btn-primary btn-sm" onclick="downloadPdfGuide('TID Baslangic Rehberi', 'Seslerin Otesinde platformu icin Turk Isaret Dili (TID) baslangic rehberi. Iletisimde saygi, goz temasi ve dogrulanmis kaynak esastir.')">
-            <i data-lucide="download"></i> PDF İndir
-          </button>
-        </div>
-        <div class="card card-teal">
-          <h3>Günlük İletişim Rehberi</h3>
-          <p style="color:var(--ink-muted);font-size:0.9rem;">Dikkat çekme, tercih sorma ve yazılı iletişim önerileri.</p>
-          <button type="button" class="btn btn-teal btn-sm" onclick="downloadPdfGuide('Gunluk Iletisim Rehberi', 'Isitme engelli bireylerle gunluk yasamda saygili iletisim ilkeleri: once dikkat cekme, iletisim tercihini sorma ve acik ifade.')">
-            <i data-lucide="download"></i> PDF İndir
-          </button>
-        </div>
-        <div class="card card-coral">
-          <h3>İşaret Dili Çalışma Sayfaları</h3>
-          <p style="color:var(--ink-muted);font-size:0.9rem;">Haftalık pratik planı ve kişisel çalışma notları sayfası.</p>
-          <button type="button" class="btn btn-peach btn-sm" onclick="downloadPdfGuide('Isaret Dili Calisma Sayfalari', 'Haftalik calisma plani: 1) Kategori secimi 2) Kaynak kontrolu 3) Gunluk pratik tekrari.')">
-            <i data-lucide="download"></i> PDF İndir
-          </button>
-        </div>
-        <div class="card card-peach">
-          <h3>Günlük Yaşam Senaryoları PDF'i</h3>
-          <p style="color:var(--ink-muted);font-size:0.9rem;">8 günlük yaşam ortamının özet iletişim notları.</p>
-          <button type="button" class="btn btn-primary btn-sm" onclick="downloadPdfGuide('Gunluk Yasam Senaryolari', 'Manav, restoran, hastane, okul, toplu tasima, belediye, alisveris merkezi ve banka ortamlarinda kapsayici iletisim ozeti.')">
-            <i data-lucide="download"></i> PDF İndir
-          </button>
-        </div>
-        <div class="card card-purple">
-          <h3>Mini Test Kitapçığı</h3>
-          <p style="color:var(--ink-muted);font-size:0.9rem;">Öz değerlendirme soruları ve farkındalık kontrol listesi.</p>
-          <button type="button" class="btn btn-teal btn-sm" onclick="downloadPdfGuide('Mini Test Kitapcigi', 'Kendi kendini degerlendirme notlari: Iletisimde empatici yaklasim, tercuman kullanimi ve erisilebilirlik sorulari.')">
-            <i data-lucide="download"></i> PDF İndir
-          </button>
-        </div>
-        <div class="card card-teal">
-          <h3>Farkındalık Rehberi</h3>
-          <p style="color:var(--ink-muted);font-size:0.9rem;">Erişilebilirlik, eşit katılım, çocuk ve eğitim hakları özeti.</p>
-          <button type="button" class="btn btn-peach btn-sm" onclick="downloadPdfGuide('Farkindalik Rehberi', 'Erisilebilirlik, esit katilim, cocuk haklari, egitim hakki ve sosyal hizmet perspektifi ozet dokumani.')">
-            <i data-lucide="download"></i> PDF İndir
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== H & I. KİŞİSEL GELİŞİM PANELİ & BAŞARI BELGESİ ==================== -->
-    <section id="page-dashboard" class="page-view">
-      <div class="pill-tag"><i data-lucide="layout-dashboard"></i> Kişisel Gelişim Paneli &amp; Başarı Belgesi</div>
-      <h2>Öğrenme Yolculuğun ve Kişisel Belgen</h2>
-
-      <div class="card card-purple" style="margin:16px 0 20px;">
-        <div class="grid-2" style="align-items:end;">
-          <div>
-            <label for="userNameInput" style="display:block;font-weight:700;margin-bottom:6px;">Adın ve Soyadın (Panel ve Başarı Belgesi İçin)</label>
-            <input id="userNameInput" type="text" placeholder="Adını ve soyadını yaz..." />
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" onclick="saveProfileName()">
-              <i data-lucide="save"></i> Adı Kaydet
-            </button>
-            <button type="button" class="btn btn-teal" onclick="downloadCertificatePdf()">
-              <i data-lucide="award"></i> Başarı Belgesi İndir (PDF)
-            </button>
-          </div>
-        </div>
-        <p style="margin:10px 0 0;font-size:0.82rem;color:var(--ink-muted);">
-          Not: Bu belge platform içi etkinlik katılım/gelişim belgesidir; resmî eğitim sertifikası yerine geçmez.
-        </p>
-      </div>
-
-      <div class="grid-4" style="margin-bottom:20px;">
-        <div class="card card-purple"><strong id="dashWords">0</strong><div style="font-size:0.85rem;color:var(--ink-muted);">Öğrenilen Kelime</div></div>
-        <div class="card card-teal"><strong id="dashGames">0</strong><div style="font-size:0.85rem;color:var(--ink-muted);">Tamamlanan Oyun/Test</div></div>
-        <div class="card card-coral"><strong id="dashXp">0</strong><div style="font-size:0.85rem;color:var(--ink-muted);">Toplam Puan</div></div>
-        <div class="card card-peach"><strong id="dashScenarios">0</strong><div style="font-size:0.85rem;color:var(--ink-muted);">Tamamlanan Senaryo</div></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card card-teal">
-          <h3>Haftalık Aktivite Grafiği</h3>
-          <canvas id="progressChart" height="170"></canvas>
-        </div>
-        <div class="card card-purple">
-          <h3>Kazanılan Rozetler ve Favoriler</h3>
-          <div id="badgesList" style="margin-bottom:14px;"></div>
-          <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">Favori Kelimeler:</div>
-          <div id="favsList" style="font-size:0.88rem;color:var(--ink-muted);">Henüz favori kelime yok.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== J. HAKKIMIZDA & KAYNAKÇA ==================== -->
-    <section id="page-about" class="page-view">
-      <div class="pill-tag"><i data-lucide="info"></i> Hakkımızda &amp; Kaynakça</div>
-      <h2>Proje Vizyonu, Kişisel Tanıtım ve Güvenilir Kaynaklar</h2>
-      <div class="grid-2" style="margin-top:16px;">
-        <div class="card card-purple">
-          <h3>Sosyal Hizmet ve Erişilebilir İletişim Vizyonu</h3>
-          <p style="color:var(--ink-muted);font-size:0.93rem;">
-            Ben bir <strong>Sosyal Hizmet lisans öğrencisi</strong> olarak, insan hakları, eşit katılım ve kapsayıcı toplum ilkelerinin gündelik yaşamda karşılık bulmasını önemsiyorum. <strong>Türk İşaret Dili (TİD)</strong> öğrenmeye devam ederken bu platformu; işiten ve işitme engelli bireyler arasında empati, doğru bilgi ve saygı temelli bir köprü kurmaya katkı sunmak amacıyla geliştirdim.
-          </p>
-        </div>
-        <div class="card card-teal">
-          <h3>Kaynakça ve Doğrulama Notları</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--ink-muted);font-size:0.9rem;">
-            <li>Aile ve Sosyal Hizmetler Bakanlığı — Türk İşaret Dili (TİD) kaynakları ve engelli hakları mevzuatı.</li>
-            <li>Millî Eğitim Bakanlığı (MEB) — Türk İşaret Dili öğretim materyalleri ve sözlük referansları.</li>
-            <li>Türk Dil Kurumu (TDK) — Türk İşaret Dili Sözlüğü.</li>
-            <li>BM Engelli Hakları Sözleşmesi (CRPD) &amp; BM Çocuk Haklarına Dair Sözleşme (CRC) — Erişilebilirlik ve eğitim hakkı ilkeleri.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <footer>
-    <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
-      <span><strong>Seslerin Ötesinde</strong> — Her işaret bir anlam, her iletişim bir köprü.</span>
-      <span>GitHub Pages Uyumlu Statik Platform • Yerel Kayıt (LocalStorage)</span>
-    </div>
-  </footer>
-
-  <script>
-    const CATEGORIES = [
-      "Tümü", "Parmak Alfabesi", "Sayılar", "Selamlaşma", "Aile Bireyleri",
-      "Hayvanlar", "Yiyecek ve İçecekler", "Okul ve Eğitim", "Meslekler",
-      "Günlük Yaşam", "Zaman İfadeleri", "Duygular", "Sağlık ve Hastane"
-    ];
-
-    const SIGNS = [
-      { id: 1, word: "Merhaba", cat: "Selamlaşma", motion: "Açık el ile samimi selamlama hareketi + gülümseyen, açık yüz ifadesi", video: "assets/videos/merhaba.mp4", desc: "Karşılama ve selamlaşmada kullanılan temel TİD ifadesi.", source: "TDK / MEB TİD Sözlüğü", verified: true },
-      { id: 2, word: "Teşekkür ederim", cat: "Selamlaşma", motion: "Parmaklar bir arada çene/ağız bölgesinden öne doğru nazik açılım + sıcak ifade", video: "assets/videos/tesekkur.mp4", desc: "Minnet ve nezaket bildiren temel günlük ifade.", source: "TDK / MEB TİD Sözlüğü", verified: true },
-      { id: 3, word: "Anne", cat: "Aile Bireyleri", motion: "El/parmak konumunun çene-yanak hattında yumuşak teması + sakin ifade", video: "assets/videos/anne.mp4", desc: "Aile bireyleri kategorisinde temel akrabalık işareti.", source: "TİD Sözlük Kaynağı", verified: true },
-      { id: 4, word: "Baba", cat: "Aile Bireyleri", motion: "Yüz bölgesinde belirgin ve dengeli el konumu + doğal ifade", video: "assets/videos/baba.mp4", desc: "Aile bireyleri kategorisinde temel akrabalık işareti.", source: "TİD Sözlük Kaynağı", verified: true },
-      { id: 5, word: "A harfi (Parmak Alfabesi)", cat: "Parmak Alfabesi", motion: "Parmakların kapalı, başparmağın yan konumda net tutuşu", video: "assets/videos/harf-a.mp4", desc: "Türk alfabesine özgü parmak alfabesi harf çalışması.", source: "MEB TİD Parmak Alfabesi", verified: true },
-      { id: 6, word: "1 - 5 Sayıları", cat: "Sayılar", motion: "Başparmak ve parmakların sırayla açılımı; bağlama göre sayı formu korunur", video: "assets/videos/sayilar-1-5.mp4", desc: "Temel sayma ifadeleri.", source: "TİD Temel Sayılar", verified: true },
-      { id: 7, word: "Kedi", cat: "Hayvanlar", motion: "Bıyık/yanak bölgesine yönelik hafif hareket (Doğrulama & video eklenecek)", video: "", desc: "Günlük konuşmalarda sık geçen hayvan isimlerinden biri.", source: "Doğrulama / Video Eklenecek", verified: false },
-      { id: 8, word: "Su", cat: "Yiyecek ve İçecekler", motion: "İçme/sıvı ifadesine eşlik eden net el hareketi", video: "assets/videos/su.mp4", desc: "Temel ihtiyaç ve ikram ifadelerinde kullanılan kelime.", source: "TİD Temel Sözlük", verified: true },
-      { id: 9, word: "Okul / Öğrenmek", cat: "Okul ve Eğitim", motion: "Öğrenme/bilgi alma hareketi (Doğrulama & video eklenecek)", video: "", desc: "Eğitim ve öğrenme süreçlerine dair temel kavram.", source: "Doğrulama / Video Eklenecek", verified: false },
-      { id: 10, word: "Öğretmen / Sosyal Hizmet", cat: "Meslekler", motion: "Kurumsal video doğrulaması için alan ayrılmıştır", video: "", desc: "Meslekler kategorisi; doğrulama ve video eklendiğinde güncellenecektir.", source: "Doğrulama / Video Eklenecek", verified: false },
-      { id: 11, word: "Yardım / Anlamak", cat: "Günlük Yaşam", motion: "Destek ve anlama ifadesine eşlik eden açık beden ve yüz yönelimi", video: "assets/videos/yardim.mp4", desc: "Günlük iletişimde destek isteme ve anlama ifadesi.", source: "TİD Günlük İletişim", verified: true },
-      { id: 12, word: "Bugün / Yarın", cat: "Zaman İfadeleri", motion: "Zaman zarfı yönelimi (Doğrulama & video eklenecek)", video: "", desc: "Zaman ifadelerinde yüz ve beden yönelimi önemlidir.", source: "Doğrulama / Video Eklenecek", verified: false },
-      { id: 13, word: "Mutlu / Heyecanlı", cat: "Duygular", motion: "Canlı duygu ifadesi + duyguya uygun yüz ve kaş hareketi", video: "assets/videos/mutlu.mp4", desc: "Duygu ifadelerinde yüz ifadesi anlamı belirginleştirir.", source: "TİD Duygular", verified: true },
-      { id: 14, word: "Hastane / Doktor", cat: "Sağlık ve Hastane", motion: "Sağlık bağlamı doğrulaması için alan ayrılmıştır", video: "", desc: "Sağlık hizmetlerinde erişilebilir iletişim için kritik kavramlar.", source: "Doğrulama / Video Eklenecek", verified: false }
-    ];
-
-    const SCENARIOS = {
-      "Restoran": {
-        icon: "utensils",
-        story: "Bir restorandasın. İşitme engelli bir müşteri masaya oturdu ve menüdeki seçeneklerle ilgili soru sormak istiyor.",
-        options: [
-          { text: "Göz teması kurup gülümseyerek, istersen menüyü gösterip yazılı ya da işaret dili tercihini nazikçe sormak", ok: true, why: "Saygılı ve kapsayıcıdır; kişinin kendi iletişim tercihine alan tanır.", avoid: "Arkanı dönüp uzaklaşmak veya sabırsız tavır takınmak.", signs: ["Merhaba", "Yardım / Anlamak", "Teşekkür ederim"] },
-          { text: "Yüksek sesle ve çok yavaş konuşarak kelimeleri abartmak", ok: false, why: "Sesin yüksekliği işitme engelini gidermez; dudak okuma herkes için tek başına yeterli değildir.", avoid: "Bağırarak konuşmak.", signs: ["Yardım / Anlamak"] },
-          { text: "Hiç yaklaşmadan başını sallayıp geçiştirmek", ok: false, why: "İletişimden kaçınmak dışlanma hissi yaratır.", avoid: "Görmezden gelmek.", signs: ["Merhaba"] }
-        ]
-      },
-      "Manav": {
-        icon: "shopping-basket",
-        story: "Manavda meyve seçen bir kişi tartı ve fiyat bilgisi hakkında net bilgi almak istiyor.",
-        options: [
-          { text: "Etiket/fiyatı net göstermek, gerekirse kısa yazılı not kullanmak ve sabırla eşlik etmek", ok: true, why: "Somut bilgi ve yazılı destek günlük alışverişi kolaylaştırır.", avoid: "Etiketi gizlemek veya acele ettirmek.", signs: ["Teşekkür ederim", "Yardım / Anlamak"] },
-          { text: "Omuz silkip poşeti uzatmak", ok: false, why: "Bilgi paylaşımı yapılmadan süreç tamamlanmış olur.", avoid: "Açıklamasız geçiştirmek.", signs: ["Yardım / Anlamak"] }
-        ]
-      },
-      "Hastane": {
-        icon: "stethoscope",
-        story: "Hastanede muayene sırası bekleyen bir kişi, doktorun veya danışmanın ne söylediğini tam anlayamadığını belirtiyor.",
-        options: [
-          { text: "Sağlık hakkı ve mahremiyeti gözeterek yazılı bilgilendirme, net yönlendirme veya varsa tercüman desteği talep etmek", ok: true, why: "Sağlıkta doğru anlama hayati ve hak temelli bir gerekliliktir.", avoid: "Tıbbi bilgileri eksik veya özensiz aktarmak.", signs: ["Hastane / Doktor", "Yardım / Anlamak"] },
-          { text: "Refakatçiye sormadan geçiştirmek", ok: false, why: "Bilgi doğrudan danışan/hastaya anlaşılır biçimde sunulmalıdır.", avoid: "Kişiyi sürecin dışında bırakmak.", signs: ["Yardım / Anlamak"] }
-        ]
-      },
-      "Okul": {
-        icon: "school",
-        story: "Üniversite kampüsünde grup çalışması sırasında bir arkadaşın, sunum akışının görsel notlarını paylaşmanı rica ediyor.",
-        options: [
-          { text: "Sunum özetini ve önemli noktaları yazılı/görsel olarak paylaşmak ve konuşurken yüzünü dönmek", ok: true, why: "Eğitimde eşit katılım ve ekip içi dayanışmayı güçlendirir.", avoid: "Notları paylaşmamak veya sırtın dönük konuşmak.", signs: ["Okul / Öğrenmek", "Teşekkür ederim"] },
-          { text: "Derse geçince anlatırım deyip unutmamak için not almamak", ok: false, why: "Erişilebilirlik ertelemeye değil düzenli paylaşmaya dayanır.", avoid: "Söz verip paylaşmamak.", signs: ["Yardım / Anlamak"] }
-        ]
-      },
-      "Toplu Taşıma": {
-        icon: "bus",
-        story: "Metro veya otobüste bir yolcu hangi yöne giden aracın geldiğini soruyor.",
-        options: [
-          { text: "Güzergâh ekranını/haritasını işaret ederek ve kısa net ifadelerle yönü göstermek", ok: true, why: "Görsel yönlendirme ve sade iletişim hızlı ve saygılı bir çözümdür.", avoid: "Kalabalıkta itmek veya karışık tarif vermek.", signs: ["Bugün / Yarın", "Teşekkür ederim"] },
-          { text: "Kapı kapanırken eliyle 'bilmiyorum' işareti yapıp koşmak", ok: false, why: "Kısa bir yönlendirme bile büyük kolaylık sağlayabilir.", avoid: "İlgisiz kalmak.", signs: ["Yardım / Anlamak"] }
-        ]
-      },
-      "Belediye": {
-        icon: "building-2",
-        story: "Belediye danışma masasında başvuru adımları hakkında bilgi almak isteyen bir vatandaş var.",
-        options: [
-          { text: "Adım adım yazılı kontrol listesi sunmak ve iletişim tercihini sormak", ok: true, why: "Kurumsal hizmetlerde açık bilgi erişilebilirliği artırır.", avoid: "Kafa karıştırıcı bürokratik dille geçiştirmek.", signs: ["Yardım / Anlamak"] },
-          { text: "Sadece broşür uzatıp soruyu dinlememek", ok: false, why: "Kişinin özel sorusuna yanıt verilmemiş olur.", avoid: "Dinlemeden materyal vermek.", signs: ["Merhaba"] }
-        ]
-      },
-      "Alışveriş Merkezi": {
-        icon: "store",
-        story: "AVM'de beden değişimi yapmak isteyen bir müşteri değişim süresini soruyor.",
-        options: [
-          { text: "Fiş/değişim kuralını açık ve kısa cümlelerle veya yazılı olarak belirtmek", ok: true, why: "Netlik yanlış anlamaları önler ve güven oluşturur.", avoid: "Kuralı eksik söylemek.", signs: ["Teşekkür ederim"] },
-          { text: "Kasiyere dönüp göz devirmek", ok: false, why: "Saygısız beden dili iletişimi zedeler.", avoid: "Sabırsız mimikler.", signs: ["Mutlu / Heyecanlı"] }
-        ]
-      },
-      "Banka": {
-        icon: "landmark",
-        story: "Banka şubesinde sıra numarası ve işlem adımı konusunda destek gereken bir kişi bulunuyor.",
-        options: [
-          { text: "Mahremiyete dikkat ederek sade, yazılı ve saygılı biçimde adım adım bilgi vermek", ok: true, why: "Finansal işlemlerde netlik ve mahremiyet birlikte korunmalıdır.", avoid: "Kalabalık içinde yüksek sesle özel bilgi paylaşmak.", signs: ["Yardım / Anlamak", "Teşekkür ederim"] },
-          { text: "Kısa not yazmadan karmaşık terimler kullanmak", ok: false, why: "Teknik terimler anlaşılmasını zorlaştırır.", avoid: "Anlaşılmaz kısaltmalar.", signs: ["Yardım / Anlamak"] }
-        ]
-      }
-    };
-
-    const STORE_KEY = "seslerinOtesindeV2_v1";
-    const defaultData = {
-      userName: "Gülşah Sevil",
-      xp: 120,
-      learned: ["Merhaba", "Teşekkür ederim"],
-      favorites: ["Merhaba"],
-      scenariosDone: [],
-      gamesDone: [],
-      theme: "light",
-      contrast: false,
-      fontScale: 1,
-      badges: ["İlk Adım"],
-      weekly: { Pzt: 20, Sal: 30, Çar: 25, Per: 40, Cum: 35, Cmt: 55, Paz: 30 }
-    };
-
-    let state = loadData();
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        return raw ? { ...structuredClone(defaultData), ...JSON.parse(raw) } : structuredClone(defaultData);
-      } catch {
-        return structuredClone(defaultData);
-      }
-    }
-
-    function saveData() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
-      refreshAllUI();
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window.__t);
-      window.__t = setTimeout(() => el.classList.remove("show"), 3000);
-    }
-
-    function addXP(pts, label = "Etkinlik") {
-      state.xp = (state.xp || 0) + pts;
-      const days = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
-      const d = days[new Date().getDay()];
-      state.weekly[d] = (state.weekly[d] || 0) + pts;
-      if (state.xp >= 200 && !state.badges.includes("Köprü Kurucu")) {
-        state.badges.push("Köprü Kurucu");
-        showToast("Yeni rozet kazandın: Köprü Kurucu!");
-      }
-      if (state.learned.length >= 6 && !state.badges.includes("TİD Kaşifi")) {
-        state.badges.push("TİD Kaşifi");
-        showToast("Yeni rozet kazandın: TİD Kaşifi!");
-      }
-      saveData();
-      showToast(`+${pts} Puan — ${label}`);
-    }
-
-    function openPage(pageId) {
-      document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
-      document.getElementById(`page-${pageId}`)?.classList.add("active");
-      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.page === pageId));
-      document.getElementById("navTabs")?.classList.remove("open");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      if (pageId === "dashboard") renderChart();
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function setFontScale(delta) {
-      state.fontScale = delta === 0 ? 1 : Math.min(1.25, Math.max(0.9, Number(((state.fontScale || 1) + delta).toFixed(2))));
-      saveData();
-    }
-
-    /* ================= AKADEMİ ================= */
-    let activeCat = "Tümü";
-    let favOnly = false;
-
-    function renderChips() {
-      const wrap = document.getElementById("categoryChips");
-      wrap.innerHTML = CATEGORIES.map(c =>
-        `<button type="button" class="chip ${activeCat === c ? "active" : ""}" onclick="selectCat('${c.replace(/'/g, "\\'")}')">${c}</button>`
-      ).join("");
-    }
-
-    function selectCat(c) { activeCat = c; renderChips(); renderAcademy(); }
-    function toggleFavFilter() { favOnly = !favOnly; document.getElementById("favOnlyBtn").classList.toggle("btn-primary", favOnly); renderAcademy(); }
-
-    function toggleFav(word) {
-      const idx = state.favorites.indexOf(word);
-      if (idx >= 0) state.favorites.splice(idx, 1);
-      else { state.favorites.push(word); addXP(5, `Favori: ${word}`); }
-      saveData();
-      renderAcademy();
-    }
-
-    function markLearned(word) {
-      if (!state.learned.includes(word)) {
-        state.learned.push(word);
-        addXP(15, `Öğrenildi: ${word}`);
-      } else {
-        addXP(5, `Tekrar edildi: ${word}`);
-      }
-      renderAcademy();
-    }
-
-    function renderAcademy() {
-      const q = (document.getElementById("academySearch")?.value || "").toLowerCase().trim();
-      const list = SIGNS.filter(s => {
-        const catOk = activeCat === "Tümü" || s.cat === activeCat;
-        const favOk = !favOnly || state.favorites.includes(s.word);
-        const qOk = !q || s.word.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.motion.toLowerCase().includes(q);
-        return catOk && favOk && qOk;
-      });
-
-      const grid = document.getElementById("academyGrid");
-      grid.innerHTML = list.map(s => {
-        const isFav = state.favorites.includes(s.word);
-        const isLearned = state.learned.includes(s.word);
-        return `
-          <div class="card ${s.verified ? "card-teal" : "card-coral"}">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span class="pill-tag">${s.cat}</span>
-              <span class="${s.verified ? "ok-chip" : "warn-chip"}">
-                ${s.verified ? "Kaynak Notlu" : "Doğrulama Gerekli"}
-              </span>
-            </div>
-            <h3>${s.word}</h3>
-
-            <div class="anim-sign-box">
-              <div style="display:flex;align-items:center;gap:12px;">
-                <div class="waving-hand"><i data-lucide="hand-metal"></i></div>
-                <div>
-                  <div style="font-size:0.78rem;font-weight:800;opacity:0.9;">HAREKET &amp; MİMİK KILAVUZU</div>
-                  <div style="font-size:0.86rem;font-weight:600;">${s.motion}</div>
-                </div>
-              </div>
-              <video class="sign-video" controls preload="metadata" src="${s.video || ""}">
-                Tarayıcınız video oynatmayı desteklemiyor.
-              </video>
-              <div style="font-size:0.74rem;opacity:0.9;margin-top:6px;">
-                ${s.video ? `Video yolu: ${s.video} (dosya yüklenince oynatılır)` : "Henüz video eklenmedi — doğrulama sonrası eklenebilir"}
-              </div>
-            </div>
-
-            <p style="font-size:0.88rem;color:var(--ink-muted);margin:0 0 8px;">${s.desc}</p>
-            <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:12px;"><strong>Kaynak:</strong> ${s.source}</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="markLearned('${s.word.replace(/'/g, "\\'")}')">
-                ${isLearned ? "✓ Öğrenildi" : "+ Öğrendim"}
-              </button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleFav('${s.word.replace(/'/g, "\\'")}')">
-                ${isFav ? "♥ Favoride" : "♡ Favori"}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("") || `<p>Arama kriterine uygun kart bulunamadı.</p>`;
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    /* ================= SENARYOLAR ================= */
-    const ENV_NAMES = Object.keys(SCENARIOS);
-    let currentEnv = ENV_NAMES[0];
-
-    function renderScenarioChips() {
-      document.getElementById("scenarioEnvChips").innerHTML = ENV_NAMES.map(env =>
-        `<button type="button" class="chip ${currentEnv === env ? "active" : ""}" onclick="selectEnv('${env}')">${env}</button>`
-      ).join("");
-    }
-
-    function selectEnv(env) { currentEnv = env; renderScenarioChips(); renderScenarioStage(); }
-
-    function renderScenarioStage() {
-      const sc = SCENARIOS[currentEnv];
-      document.getElementById("scenarioStage").innerHTML = `
-        <div class="scene-banner">
-          <div style="display:flex;align-items:center;gap:14px;">
-            <div class="scene-badge-anim"><i data-lucide="${sc.icon}"></i></div>
-            <div>
-              <div style="font-size:0.8rem;opacity:0.92;font-weight:800;">CANLI SAHNE • ORTAM: ${currentEnv.toUpperCase()}</div>
-              <h3 style="color:#fff;margin:2px 0 0;">${sc.story}</h3>
-            </div>
-          </div>
-        </div>
-        <div style="display:grid;gap:10px;">
-          ${sc.options.map((op, i) =>
-            `<button type="button" class="btn btn-ghost" style="justify-content:flex-start;text-align:left;border-radius:14px;" onclick="chooseScenarioOption(${i})">
-              <strong>${i + 1}.</strong> ${op.text}
-            </button>`
-          ).join("")}
-        </div>
-        <div id="scenarioFeedback"></div>
-      `;
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function chooseScenarioOption(idx) {
-      const op = SCENARIOS[currentEnv].options[idx];
-      if (!state.scenariosDone.includes(currentEnv)) state.scenariosDone.push(currentEnv);
-      addXP(op.ok ? 25 : 10, `Senaryo (${currentEnv})`);
-
-      const signCardsHtml = op.signs.map(w => {
-        const found = SIGNS.find(x => x.word === w);
-        return `
-          <div class="anim-sign-box" style="margin:0;padding:12px;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <div class="waving-hand" style="width:40px;height:40px;"><i data-lucide="hand"></i></div>
-              <div>
-                <strong style="font-size:0.95rem;">${w}</strong>
-                <div style="font-size:0.78rem;opacity:0.92;">${found ? found.motion : "Doğrulama & hareket kılavuzu eklenecek"}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("scenarioFeedback").innerHTML = `
-        <div class="feedback-box">
-          <div class="${op.ok ? "ok-chip" : "warn-chip"}" style="margin-bottom:8px;">
-            ${op.ok ? "✓ Empatik ve Uygun Yaklaşım" : "! İletişimi Geliştirebiliriz"}
-          </div>
-          <p style="margin:0 0 6px;"><strong>Sonuç ve Yaklaşım:</strong> ${op.why}</p>
-          <p style="margin:0 0 12px;"><strong>Kaçınılması Gereken:</strong> ${op.avoid}</p>
-          <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">Önerilen İfadelerin Animasyonlu Hareket Kartları:</div>
-          <div class="grid-3">${signCardsHtml}</div>
-        </div>
-      `;
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    /* ================= 8 OYUN MERKEZİ ================= */
-    let timedTimer = null;
-
-    function startGame(type) {
-      clearInterval(timedTimer);
-      const box = document.getElementById("gameContainer");
-      if (!state.gamesDone.includes(type)) { state.gamesDone.push(type); saveData(); }
-
-      if (type === "guess" || type === "find" || type === "quiz" || type === "daily") {
-        const titles = {
-          guess: "1. Kelime Tahmin Oyunu",
-          find: "3. Doğru Cevabı Bul",
-          quiz: "5. Çoktan Seçmeli TİD & Hareket Testi",
-          daily: "8. Günün Sorusu"
-        };
-        const qItem = SIGNS[Math.floor(Math.random() * SIGNS.length)];
-        const choices = [qItem, ...SIGNS.filter(x => x.id !== qItem.id).sort(() => 0.5 - Math.random()).slice(0, 2)].sort(() => 0.5 - Math.random());
-        box.innerHTML = `
-          <h3>${titles[type]}</h3>
-          <div class="anim-sign-box">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div class="waving-hand"><i data-lucide="sparkles"></i></div>
-              <div>
-                <div style="font-size:0.78rem;font-weight:800;">HAREKET &amp; ANLAM İPUCU</div>
-                <div style="font-size:0.92rem;font-weight:700;">${qItem.motion}</div>
-                <div style="font-size:0.82rem;opacity:0.92;">${qItem.desc}</div>
-              </div>
-            </div>
-          </div>
-          <div class="grid-3" style="margin-top:12px;">
-            ${choices.map(c => `
-              <button type="button" class="btn btn-ghost" style="flex-direction:column;padding:14px;border-radius:16px;" onclick="checkChoice(${c.id === qItem.id}, '${qItem.word.replace(/'/g, "\\'")}', '${type}')">
-                <i data-lucide="hand-metal"></i>
-                <span>${c.word}</span>
-              </button>
-            `).join("")}
-          </div>
-          <div id="gameResult" style="margin-top:12px;font-weight:700;"></div>
-        `;
-      } else if (type === "memory") {
-        const sample = SIGNS.slice(0, 4);
-        const deck = [...sample, ...sample].sort(() => 0.5 - Math.random());
-        window.__memOpen = [];
-        box.innerHTML = `
-          <h3>2. Hafıza Kartları (Hareket &amp; Kavram Eşleştirme)</h3>
-          <div class="memory-grid">
-            ${deck.map((item, idx) => `
-              <button type="button" class="mem-card" data-idx="${idx}" data-word="${item.word}" data-motion="${item.motion}" onclick="flipMem(this)">
-                <i data-lucide="hand"></i>
-                <span>Kart ${idx + 1}</span>
-              </button>
-            `).join("")}
-          </div>
-        `;
-      } else if (type === "match") {
-        const item = SIGNS[Math.floor(Math.random() * SIGNS.length)];
-        box.innerHTML = `
-          <h3>4. Kelime &amp; Kategori Eşleştirme</h3>
-          <div class="anim-sign-box">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div class="waving-hand"><i data-lucide="hand-metal"></i></div>
-              <div>
-                <strong>${item.word}</strong>
-                <div style="font-size:0.84rem;">${item.motion}</div>
-              </div>
-            </div>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            ${[item.cat, "Hayvanlar", "Sayılar", "Duygular"].filter((v, i, a) => a.indexOf(v) === i).map(cat =>
-              `<button type="button" class="btn btn-teal btn-sm" onclick="checkChoice(${cat === item.cat}, '${item.cat}', 'match')">${cat}</button>`
-            ).join("")}
-          </div>
-          <div id="gameResult" style="margin-top:12px;font-weight:700;"></div>
-        `;
-      } else if (type === "timed") {
-        let sec = 20;
-        window.__tScore = 0;
-        box.innerHTML = `
-          <h3>6. Süreli Bilgi Yarışması</h3>
-          <p>Kalan Süre: <strong id="tSec">${sec}</strong> sn | Tur Puanı: <strong id="tScore">0</strong></p>
-          <button type="button" class="btn btn-primary" onclick="window.__tScore+=10;document.getElementById('tScore').textContent=window.__tScore;addXP(10,'Süreli yarışma')">
-            <i data-lucide="zap"></i> Hızlı Doğru Cevap Ver (+10 Puan)
-          </button>
-        `;
-        timedTimer = setInterval(() => {
-          sec--;
-          const el = document.getElementById("tSec");
-          if (!el) { clearInterval(timedTimer); return; }
-          el.textContent = sec;
-          if (sec <= 0) { clearInterval(timedTimer); showToast("Süre doldu!"); }
-        }, 1000);
-      } else if (type === "scramble") {
-        const target = "KÖPRÜ";
-        const mixed = target.split("").sort(() => 0.5 - Math.random()).join(" • ");
-        box.innerHTML = `
-          <h3>7. Karışık Kelimeler</h3>
-          <div class="anim-sign-box">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div class="waving-hand"><i data-lucide="sparkles"></i></div>
-              <div>
-                <div style="font-size:1.25rem;font-weight:800;">${mixed}</div>
-                <div style="font-size:0.84rem;">İpucu: İletişimde kurduğumuz anlam ve bağ</div>
-              </div>
-            </div>
-          </div>
-          <div style="display:flex;gap:10px;max-width:360px;">
-            <input id="scrambleAns" type="text" placeholder="Kelimeyi yaz..." />
-            <button type="button" class="btn btn-primary btn-sm" onclick="checkScramble()">Kontrol</button>
-          </div>
-          <div id="gameResult" style="margin-top:12px;font-weight:700;"></div>
-        `;
-      }
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function checkChoice(isOk, ans, type) {
-      const res = document.getElementById("gameResult");
-      if (isOk) {
-        res.innerHTML = `<span style="color:var(--mint);">✓ Doğru! Yanıt: ${ans}</span> <button type="button" class="btn btn-ghost btn-sm" onclick="startGame('${type}')">Tekrar Oyna</button>`;
-        addXP(20, "Oyun doğru yanıt");
-      } else {
-        res.innerHTML = `<span style="color:var(--coral);">✕ Tam değil, doğru yanıt: ${ans}</span> <button type="button" class="btn btn-ghost btn-sm" onclick="startGame('${type}')">Tekrar Oyna</button>`;
-      }
-    }
-
-    function checkScramble() {
-      const val = (document.getElementById("scrambleAns")?.value || "").trim().toLocaleUpperCase("tr");
-      const res = document.getElementById("gameResult");
-      if (val === "KÖPRÜ") {
-        res.innerHTML = `<span style="color:var(--mint);">✓ Tebrikler! Doğru kelime: KÖPRÜ</span> <button type="button" class="btn btn-ghost btn-sm" onclick="startGame('scramble')">Tekrar Oyna</button>`;
-        addXP(20, "Karışık kelime çözüldü");
-      } else {
-        res.innerHTML = `<span style="color:var(--coral);">Tekrar dene (İpucu: KÖPRÜ).</span>`;
-      }
-    }
-
-    function flipMem(btn) {
-      if (btn.classList.contains("matched") || window.__memOpen.includes(btn)) return;
-      btn.innerHTML = `<i data-lucide="hand-metal"></i><strong>${btn.dataset.word}</strong>`;
-      btn.classList.add("revealed");
-      if (window.lucide) window.lucide.createIcons();
-      window.__memOpen.push(btn);
-      if (window.__memOpen.length === 2) {
-        const [a, b] = window.__memOpen;
-        window.__memOpen = [];
-        if (a.dataset.word === b.dataset.word) {
-          a.classList.add("matched"); b.classList.add("matched");
-          addXP(15, `Eşleşme: ${a.dataset.word}`);
-        } else {
-          setTimeout(() => {
-            a.innerHTML = `<i data-lucide="hand"></i><span>Kart</span>`;
-            b.innerHTML = `<i data-lucide="hand"></i><span>Kart</span>`;
-            a.classList.remove("revealed"); b.classList.remove("revealed");
-            if (window.lucide) window.lucide.createIcons();
-          }, 700);
-        }
-      }
-    }
-
-    /* ================= PDF & PANEL ================= */
-    function toAsciiPdfText(str) {
-      return String(str)
-        .replace(/ğ/g, "g").replace(/Ğ/g, "G")
-        .replace(/ü/g, "u").replace(/Ü/g, "U")
-        .replace(/ş/g, "s").replace(/Ş/g, "S")
-        .replace(/ı/g, "i").replace(/İ/g, "I")
-        .replace(/ö/g, "o").replace(/Ö/g, "O")
-        .replace(/ç/g, "c").replace(/Ç/g, "C");
-    }
-
-    function downloadPdfGuide(title, bodyText) {
-      if (!window.jspdf || !window.jspdf.jsPDF) { showToast("PDF kütüphanesi yükleniyor, tekrar dene."); return; }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      doc.setFillColor(124, 77, 255);
-      doc.rect(0, 0, 210, 28, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(16);
-      doc.text(toAsciiPdfText("SESLERIN OTESINDE - DIJITAL KUTUPHANE"), 14, 18);
-      doc.setTextColor(24, 20, 45);
-      doc.setFontSize(14);
-      doc.text(toAsciiPdfText(title), 14, 42);
-      doc.setFontSize(11);
-      doc.text(doc.splitTextToSize(toAsciiPdfText(bodyText), 180), 14, 54);
-      doc.save(`${toAsciiPdfText(title).toLowerCase().replace(/\s+/g, "-")}.pdf`);
-      addXP(15, `PDF indirildi: ${title}`);
-    }
-
-    function downloadCertificatePdf() {
-      if (!window.jspdf || !window.jspdf.jsPDF) { showToast("PDF kütüphanesi yükleniyor, tekrar dene."); return; }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: "landscape" });
-      doc.setDrawColor(124, 77, 255);
-      doc.setLineWidth(3);
-      doc.rect(10, 10, 277, 190);
-      doc.setTextColor(124, 77, 255);
-      doc.setFontSize(24);
-      doc.text("SESLERIN OTESINDE — BASARI BELGESI", 148, 52, { align: "center" });
-      doc.setTextColor(30, 30, 50);
-      doc.setFontSize(13);
-      doc.text("Her isaret bir anlam, her iletisim bir kopru.", 148, 66, { align: "center" });
-      doc.setFontSize(20);
-      doc.text(toAsciiPdfText(state.userName || "Katilimci"), 148, 96, { align: "center" });
-      doc.setFontSize(12);
-      doc.text(toAsciiPdfText(`Ogrenilen Kelime: ${state.learned.length} | Tamamlanan Senaryo: ${state.scenariosDone.length} | Toplam Puan: ${state.xp}`), 148, 120, { align: "center" });
-      doc.text(`Tarih: ${new Date().toLocaleDateString("tr-TR")}`, 148, 138, { align: "center" });
-      doc.setFontSize(10);
-      doc.setTextColor(110, 110, 130);
-      doc.text("Not: Bu belge platform ici gelisim/etkinlik belgesidir; resmi egitim sertifikasi yerine gecmez.", 148, 176, { align: "center" });
-      doc.save("seslerin-otesinde-basari-belgesi.pdf");
-      addXP(25, "Başarı Belgesi oluşturuldu");
-    }
-
-    let chartInstance = null;
-    function saveProfileName() {
-      const val = document.getElementById("userNameInput")?.value.trim();
-      if (!val) { showToast("Lütfen bir ad yaz."); return; }
-      state.userName = val;
-      saveData();
-      showToast("Adın güncellendi!");
-    }
-
-    function renderChart() {
-      const ctx = document.getElementById("progressChart");
-      if (!ctx || !window.Chart) return;
-      if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels: Object.keys(state.weekly),
-          datasets: [{
-            label: "Haftalık Puan",
-            data: Object.values(state.weekly),
-            backgroundColor: ["#7c4dff", "#00b4b6", "#ff6b6b", "#ff9f68", "#7c4dff", "#00b4b6", "#ff6b6b"],
-            borderRadius: 8
-          }]
-        },
-        options: { responsive: true, plugins: { legend: { display: false } } }
-      });
-    }
-
-    function refreshAllUI() {
-      document.documentElement.setAttribute("data-theme", state.theme || "light");
-      document.documentElement.setAttribute("data-contrast", state.contrast ? "high" : "normal");
-      document.documentElement.style.setProperty("--font-scale", String(state.fontScale || 1));
-
-      document.getElementById("navXp").textContent = `${state.xp} Puan`;
-      document.getElementById("homeXpStat").textContent = `${state.xp} Puan`;
-      document.getElementById("favCountLabel").textContent = String(state.favorites.length);
-
-      const uInput = document.getElementById("userNameInput");
-      if (uInput && document.activeElement !== uInput) uInput.value = state.userName || "";
-
-      document.getElementById("dashWords").textContent = String(state.learned.length);
-      document.getElementById("dashGames").textContent = String(state.gamesDone.length);
-      document.getElementById("dashXp").textContent = String(state.xp);
-      document.getElementById("dashScenarios").textContent = String(state.scenariosDone.length);
-
-      document.getElementById("badgesList").innerHTML = state.badges
-        .map(b => `<span class="badge-pill"><i data-lucide="award"></i> ${b}</span>`).join("");
-      document.getElementById("favsList").textContent = state.favorites.length
-        ? state.favorites.join(", ")
-        : "Henüz favori kelime yok.";
-
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("menuBtn")?.addEventListener("click", () => {
-        document.getElementById("navTabs")?.classList.toggle("open");
-      });
-      document.getElementById("themeBtn")?.addEventListener("click", () => {
-        state.theme = state.theme === "dark" ? "light" : "dark";
-        saveData();
-      });
-      document.getElementById("contrastBtn")?.addEventListener("click", () => {
-        state.contrast = !state.contrast;
-        saveData();
-      });
-
-      renderChips();
-      renderAcademy();
-      renderScenarioChips();
-      renderScenarioStage();
-      startGame("guess");
-      refreshAllUI();
-    });
-  </script>
+<a class="skip" href="#icerik" onclick="event.preventDefault();document.getElementById('icerik').focus()">İçeriğe geç</a>
+<header><div class="bar">
+<a class="logo" href="#ana"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x2="1" y2="1"><stop stop-color="#7b52d9"/><stop offset=".55" stop-color="#14b8a6"/><stop offset="1" stop-color="#ff6f61"/></linearGradient></defs><rect width="40" height="40" rx="13" fill="url(#lg)"/><path d="M7 27Q20 3 33 27M13 28Q20 15 27 28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="30" r="2.6" fill="#fff"/></svg>Seslerin Ötesinde</a>
+<button id="menuBtn" class="ghost" aria-expanded="false">☰ Menü</button>
+<nav id="nav" aria-label="Ana menü"></nav>
+</div></header>
+<main id="icerik" tabindex="-1"></main>
+<footer><b>Seslerin Ötesinde</b><p class="soft">Her işaret bir anlam, her iletişim bir köprü.</p><p><a href="#kaynakca">Kaynakça</a> · <a href="#hakkimizda">Hakkımızda</a> <span id="gh"></span></p><p class="soft">Eğitim ve farkındalık amaçlı öğrenci projesidir. Resmî kurum sitesi değildir.</p></footer>
+<button id="a11yBtn" aria-expanded="false">⚙️ Erişilebilirlik</button>
+<div id="a11y" class="card" role="dialog" aria-label="Erişilebilirlik ayarları">
+<h3>Görünüm ayarları</h3>
+<button data-a="theme">🌙 Gece / gündüz</button><button data-a="hc">◐ Yüksek kontrast</button><button data-a="plus">A+ Yazıyı büyüt</button><button data-a="minus">A− Yazıyı küçült</button><button data-a="readable">Aa Okunaklı yazı</button><button data-a="calm">⏸ Animasyonları durdur</button><button data-a="reset" class="ghost">Ayarları sıfırla</button>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* =====================================================
+   1) SENİN DÜZENLEYECEĞİN ALAN
+   ===================================================== */
+const AYAR = {
+  github: ""   // Örnek: "https://github.com/kullaniciadin"
+};
+/* DOĞRULANMIŞ İŞARET MEDYALARI
+   Anahtar = kelimenin sitedeki yazılışı (birebir aynı).
+   Yalnızca öğretmeninin/Sağır bir uzmanın onayladığı ve kullanım iznin olan medyayı ekle.
+   Üç tür:  {youtube:"VIDEO_ID"}  |  {video:"medya/merhaba.mp4"}  |  {resim:"medya/a.jpg"}
+   Her kayda "kaynak" yaz.
+   Örnek (başındaki // işaretlerini sil):
+   "Merhaba": {video:"medya/merhaba.mp4", kaynak:"Çeken: ..., Onaylayan: ..."},
+*/
+const MEDYA = {
+};
+
+/* İŞARET ADRESLERİ
+   Kelimenin işaretini gösteren sayfayı bul, adresini kopyala ve tırnakların arasına yapıştır.
+   Adres girilen kartta "İşarete git" düğmesi çıkar. Boş kalanlar sözlüğün ana sayfasına gider.
+   Listede olmayan kelimeyi de aynı biçimde yeni satır olarak ekleyebilirsin. */
+const LINKLER = {
+  "Merhaba": "",
+  "Teşekkür etmek": "",
+  "Özür dilemek": "",
+  "Evet": "",
+  "Hayır": "",
+  "Yardım": "",
+  "Su": "",
+  "Anne": "",
+  "Okul": "",
+  "Doktor": "",
+  "Ağrı": "",
+  "Acil": "",
+};
+
+/* =====================================================
+   2) İÇERİK
+   ===================================================== */
+const SOZLUK="https://tidsozluk.aile.gov.tr/";
+const KAT = {
+"Parmak Alfabesi":["🔤","A,B,C,Ç,D,E,F,G,Ğ,H,I,İ,J,K,L,M,N,O,Ö,P,R,S,Ş,T,U,Ü,V,Y,Z".split(",").map(h=>[h+" harfi","Türk alfabesindeki "+h+" harfi. Özel adları harf harf göstermek için parmak alfabesinden yararlanılır.","🔤"])],
+"Sayılar":["🔢",["Sıfır","Bir","İki","Üç","Dört","Beş","Altı","Yedi","Sekiz","Dokuz","On"].map((s,i)=>[s,i+" sayısı.",String(i)])],
+"Selamlaşma":["🌞",[["Merhaba","Karşılaşınca kullanılan selamlaşma sözü.","🌞"],["Günaydın","Sabah selamı.","🌅"],["Teşekkür etmek","Memnuniyet ve minnet bildirmek.","💐"],["Özür dilemek","Bir hata için bağışlanma istemek.","🕊️"],["Hoş geldin","Gelen kişiyi karşılama sözü.","🚪"],["Görüşürüz","Ayrılırken söylenen söz.","🌙"]]],
+"Aile":["🏡",[["Anne","Kadın ebeveyn.","👩"],["Baba","Erkek ebeveyn.","👨"],["Kardeş","Aynı anne veya babadan olan kişi.","🧒"],["Bebek","Çok küçük çocuk.","👶"],["Aile","Birbirine bağlı yakınlar topluluğu.","👪"]]],
+"Hayvanlar":["🐾",[["Kedi","Evcil bir hayvan.","🐱"],["Köpek","Sadakatiyle bilinen evcil hayvan.","🐶"],["Kuş","Kanatlı hayvan.","🐦"],["Balık","Suda yaşayan hayvan.","🐟"],["At","Binek hayvanı.","🐴"]]],
+"Yiyecek ve İçecek":["🍎",[["Su","Temel içecek.","💧"],["Ekmek","Temel besin.","🍞"],["Çay","Sıcak içecek.","🍵"],["Elma","Bir meyve.","🍎"],["Süt","Beyaz renkli içecek.","🥛"],["Yemek","Yenilen besin.","🍲"]]],
+"Okul ve Eğitim":["🎓",[["Okul","Eğitim verilen kurum.","🏫"],["Öğretmen","Ders veren kişi.","👩‍🏫"],["Öğrenci","Eğitim alan kişi.","🎒"],["Kitap","Okunan eser.","📚"],["Sınav","Bilgiyi ölçme.","📝"]]],
+"Meslekler":["💼",[["Doktor","Hastaları tedavi eden kişi.","🩺"],["Hemşire","Sağlık bakımı veren kişi.","🏥"],["Polis","Güvenlik görevlisi.","🚓"],["Sosyal hizmet uzmanı","Birey, aile ve topluluklara destek veren meslek elemanı.","🤝"],["Tercüman","Diller arasında çeviri yapan kişi.","🗣️"]]],
+"Günlük Yaşam":["☀️",[["Ev","Yaşanılan yer.","🏠"],["Para","Alışveriş aracı.","💰"],["Yardım","Destek olma.","🛟"],["Evet","Onaylama sözü.","✅"],["Hayır","Reddetme sözü.","❌"],["Otobüs","Toplu taşıma aracı.","🚌"]]],
+"Zaman":["⏰",[["Bugün","İçinde bulunulan gün.","📅"],["Yarın","Bugünden sonraki gün.","⏭️"],["Dün","Bugünden önceki gün.","⏮️"],["Saat","Zaman birimi veya ölçeri.","⏰"],["Hafta","Yedi günlük süre.","🗓️"]]],
+"Duygular":["💗",[["Mutlu","Sevinç duyan.","😊"],["Üzgün","Üzüntü duyan.","😢"],["Korku","Tehlike karşısında duyulan duygu.","😨"],["Öfke","Kızgınlık.","😠"],["Sevgi","Yakınlık ve bağlılık duygusu.","💗"]]],
+"Sağlık ve Hastane":["🏥",[["Hastane","Sağlık hizmeti verilen kurum.","🏥"],["İlaç","Tedavide kullanılan madde.","💊"],["Ağrı","Bedende duyulan acı.","🤕"],["Ateş","Vücut sıcaklığının yükselmesi.","🌡️"],["Randevu","Belirli saatte görüşme sözü.","📋"],["Acil","Beklemeden ilgilenilmesi gereken durum.","🚑"]]]
+};
+const KELIMELER=Object.entries(KAT).flatMap(([k,v])=>v[1].map(w=>({ad:w[0],anlam:w[1],ik:w[2],kat:k})));
+const POPULER=["Merhaba","Teşekkür etmek","Özür dilemek","Evet","Hayır","Yardım","Su","Anne","Okul","Doktor","Ağrı","Acil"];
+
+const SOZLER=["Sessizlik, anlamın yokluğu değildir.","Dinlemek yalnızca kulakla olmaz; dikkatle, gözle ve kalple olur.","Erişilebilirlik bir lütuf değil, bir haktır.","Bir dili öğrenmek, bir dünyaya kapı açmaktır.","Göz teması, 'seni görüyorum' demenin en yalın yoludur.","Engel çoğu zaman kişide değil, hazırlıksız bırakılan ortamdadır."];
+
+const SENARYOLAR=[
+["Manav","🍉","Sağır bir müşteri tezgâhın önünde bir şey soruyor ama anlayamadın.",["Yüzümü ona dönerim, ürünü göstermesini rica eder, fiyatı yazarak gösteririm.","Sesimi iyice yükseltirim.","Anlamış gibi başımı sallarım."],"Görsel ve yazılı destek, yanlış anlamayı azaltır.","Bağırma; anlamadığın hâlde anlamış gibi yapma.",["Elma","Para","Evet"]],
+["Restoran","🍽️","Sağır bir müşteri sipariş vermek istiyor. Nasıl iletişim kurarsın?",["Karşısına geçip menüyü gösterir, tercih ettiği iletişim yolunu izlerim.","Yanındaki arkadaşına 'Ne istiyor?' diye sorarım.","Arkam dönükken seslenirim."],"Doğrudan müşterinin kendisiyle iletişim kurmak saygının temelidir.","Kişiyi yok sayıp yanındakiyle konuşma.",["Su","Çay","Yemek"]],
+["Hastane","🏥","Danışmada sağır bir hasta bekliyor; sırası sesli anonsla çağrılacak.",["Görüş alanına girip sırasını yazılı olarak bildirir, tercüman ihtiyacını sorarım.","Adını birkaç kez yüksek sesle okurum.","Çocuğundan her şeyi çevirmesini isterim."],"Sağlık bilgisi hassastır. Doğru anlaşılma için yetkin tercüman desteği gerekir.","Çocukları sağlık görüşmesinde tercüman yapma; onay formunu açıklamadan imzalatma.",["Ağrı","İlaç","Acil"]],
+["Okul","🏫","Sınıfında sağır bir arkadaşın var ve grup ödevi konuşuluyor.",["Sırayla konuşulmasını sağlar, yüzümüzü ona döner ve ortak yazılı not tutarız.","Konuşma bitince kısaca özetleriz, yeter.","Ona kolay olsun diye görev vermeyiz."],"Eşit katılım, karar anında bilgiye erişebilmektir.","Dışarıda bırakma; onun yerine karar verme.",["Okul","Öğrenci","Kitap"]],
+["Toplu Taşıma","🚌","Durak anonsla değişti; sağır bir yolcu fark etmedi.",["Omzuna hafifçe dokunup telefonuma yazdığım bilgiyi gösteririm.","Arkasından seslenirim.","Kolundan çekip indiririm."],"Hafif dokunuş ve kısa yazılı bilgi hem güvenli hem anlaşılırdır.","Aniden çekme veya arkadan korkutma.",["Otobüs","Bugün","Yardım"]],
+["Belediye","🏛️","Bir vatandaş başvuru yapacak ve işaret diliyle anlatıyor.",["Tercih ettiği yolu sorar, AİLEM görüntülü tercümanlık gibi destekleri öneririm.","Yarın bir yakınıyla gelmesini söylerim.","Formu işaretleyip imza yerini gösteririm."],"Kamu hizmetine bağımsız erişim bir haktır.","Başvuruyu yakını olmadığı için erteleme.",["Tercüman","Yardım","Teşekkür etmek"]],
+["Alışveriş Merkezi","🛍️","Kasada sağır bir müşteriye kampanya anlatman gerekiyor.",["Ekranda veya kâğıtta kısa ve açık biçimde gösteririm.","Hızlıca anlatıp sıradakine geçerim.","Ağzımı abartılı oynatarak konuşurum."],"Kısa, net yazılı bilgi seçimi kişiye bırakır.","Abartılı ağız hareketi dudak okumayı zorlaştırabilir.",["Para","Evet","Hayır"]],
+["Banka","🏦","Güvenlik doğrulaması telefonla yapılmak isteniyor; müşteri sağır.",["Erişilebilir (görüntülü veya yazılı) kanalı yetkiliden talep ederim.","Şifresini bir tanıdığına söylemesini öneririm.","İşlemin yapılamayacağını söyleyip gönderirim."],"Erişilebilir kanal, gizliliği ve bağımsızlığı korur.","Gizli bilgileri üçüncü kişiye söylettirme.",["Para","Yardım","Randevu"]]
+];
+
+const IFADELER=[["Dünyada tek bir ortak işaret dili vardır.",false,"Ülkelerin farklı işaret dilleri vardır."],["Türk İşaret Dili'nin kendine özgü dil bilgisi vardır.",true,"TİD doğal bir dildir."],["Türk İşaret Dili parmak alfabesinde iki el kullanılır.",true,"TİD parmak alfabesi çift el temellidir."],["Her sağır kişi dudak okuyarak her şeyi anlar.",false,"Dudak okuma sınırlıdır ve kişiden kişiye değişir."],["Konuşurken yüzümü kapatmamam iletişimi kolaylaştırır.",true,"Yüz ve ağız görünür olmalıdır."],["İşaret dilinde yüz ifadeleri önemsizdir.",false,"Yüz ifadeleri anlamın ve dil bilgisinin parçasıdır."],["Tercüman varken sağır kişinin kendisine hitap edilmelidir.",true,"Tercüman iletişim köprüsüdür, muhatap kişidir."]];
+const TEST=[["Türk İşaret Dili'nin kısaltması hangisidir?",["TİD","ASL","BSL"],"TİD"],["5378 sayılı Engelliler Hakkında Kanun hangi yıl kabul edildi?",["2005","1990","2018"],"2005"],["Güncel TİD Sözlüğü'nü hangi kurum sunuyor?",["Aile ve Sosyal Hizmetler Bakanlığı","Ulaştırma Bakanlığı","Tarım Bakanlığı"],"Aile ve Sosyal Hizmetler Bakanlığı"],["Dünya Kulak ve İşitme Günü hangi tarihtir?",["3 Mart","1 Mayıs","10 Kasım"],"3 Mart"],["Uluslararası İşaret Dilleri Günü hangi tarihtir?",["23 Eylül","23 Nisan","5 Haziran"],"23 Eylül"],["Sağır birinin dikkatini çekmek için uygun yol hangisi?",["Görüş alanında el sallamak","Bağırmak","Bir şey fırlatmak"],"Görüş alanında el sallamak"],["AİLEM ne sunar?",["Görüntülü işaret dili tercümanlığı desteği","Kargo takibi","Hava durumu"],"Görüntülü işaret dili tercümanlığı desteği"],["WHO'ya göre 2050'de kaç kişinin engelleyici düzeyde işitme kaybı yaşayacağı tahmin ediliyor?",["700 milyondan fazla","7 milyon","70 bin"],"700 milyondan fazla"]];
+
+const MITLER=[["“İşaret dili sadece el hareketidir.”","El biçimi, hareket, yer, yüz ifadesi ve beden birlikte anlam kurar."],["“İşaret dili evrenseldir.”","Hayır. TİD, Amerikan İşaret Dili'nden ve diğerlerinden ayrı bir dildir."],["“Sağırlar yazılı Türkçeyi mutlaka rahat okur.”","Türkçe, TİD kullanan biri için ikinci dil olabilir. Kısa ve açık yaz, anlaşıldığını nazikçe kontrol et."],["“İşitme cihazı her şeyi çözer.”","Cihaz ve implantın yararı kişiden kişiye değişir."],["“Sağır ile işitme engelli herkes için aynı şeydir.”","Bazı kişiler kendini dil ve kültür kimliğiyle 'Sağır' olarak tanımlar. Kişinin tercih ettiği ifadeye uy."],["“İşaret dili öğrenmek konuşmayı engeller, kullanılmamalı.”","İşaret dili tam bir dildir. WHO çocukların ve ailelerinin iletişim seçeneklerine, işaret diline erişimini önemser."]];
+
+/* =====================================================
+   3) KAYIT
+   ===================================================== */
+const BOS={ad:"",puan:0,ogr:[],fav:[],sen:[],oyun:{},test:0,gun:{},gunSoru:""};
+const depo={al(k,v){try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}},yaz(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=Object.assign(structuredClone(BOS),depo.al("so_veri",{}));
+let A=Object.assign({theme:"light",hc:false,size:100,readable:false,calm:false},depo.al("so_ayar",{}));
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kar=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const bugun=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const gunNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const kaydet=()=>depo.yaz("so_veri",S);
+function puan(n){S.puan+=n;S.gun[bugun()]=(S.gun[bugun()]||0)+n;kaydet()}
+let tT;function bildir(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tT);tT=setTimeout(()=>t.style.display="none",2800)}
+function ayarUygula(){const h=document.documentElement;h.dataset.theme=A.theme;h.classList.toggle("hc",A.hc);h.classList.toggle("readable",A.readable);h.classList.toggle("calm",A.calm);h.style.fontSize=A.size+"%";depo.yaz("so_ayar",A)}
+
+function medya(ad){const m=MEDYA[ad];
+ if(!m)return `<div class="media"><span aria-hidden="true">🎬</span><b>İşaret videosu henüz eklenmedi</b><span class="soft">Doğrulanmamış hareket göstermiyoruz.</span></div>`;
+ let x=m.youtube?`<iframe loading="lazy" title="${E(ad)} işareti" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.youtube)}" allowfullscreen></iframe>`:m.video?`<video src="${E(m.video)}" controls loop muted playsinline aria-label="${E(ad)} işareti"></video>`:`<img src="${E(m.resim)}" alt="${E(ad)} işareti">`;
+ return `<div class="media">${x}</div><p class="soft">Medya kaynağı: ${E(m.kaynak||"belirtilmedi")}</p>`}
+function kart(w){const f=S.fav.includes(w.ad),o=S.ogr.includes(w.ad);
+ return `<article class="card"><span class="big float" aria-hidden="true">${w.ik}</span><h3>${E(w.ad)}</h3><span class="tag ${MEDYA[w.ad]?"ok":""}">${MEDYA[w.ad]?"Medya eklendi":"İşaret: doğrulama gerekli"}</span>${medya(w.ad)}<p>${E(w.anlam)}</p><p class="soft">${E(w.kat)}</p>
+ <div class="row">${/^https:\/\//.test(LINKLER[w.ad]||"")?`<a class="btn" target="_blank" rel="noopener" href="${E(LINKLER[w.ad])}">▶ İşarete git</a>`:`<a class="btn" target="_blank" rel="noopener" href="${SOZLUK}" data-kopya="${E(w.ad.replace(" harfi",""))}">🔍 Sözlükte ara</a>`}<button class="ghost" data-fav="${E(w.ad)}" aria-pressed="${f}">${f?"★ Favoride":"☆ Favori"}</button><button class="ghost" data-ogr="${E(w.ad)}" aria-pressed="${o}">${o?"✓ Öğrenildi":"Öğrendim"}</button></div></article>`}
+
+function sahne(ik,durum){const b=durum===null?"?":durum?"✓":"!";const r=durum===null?"#7b52d9":durum?"#0f9f9a":"#d9536a";
+ const kisi=(x,c,c2)=>`<circle cx="${x}" cy="105" r="30" fill="#f2c4a0"/><path d="M${x-31} 102q4-45 40-34q27 6 22 34q-30-5-40-20q-6 15-22 20" fill="${c2}"/><circle cx="${x-10}" cy="108" r="3" fill="#222"/><circle cx="${x+10}" cy="108" r="3" fill="#222"/><path d="M${x-10} ${durum===false?124:119}q10 ${durum===false?-8:9} 20 0" stroke="#222" stroke-width="2.5" fill="none"/><path d="M${x-45} 230q0-90 45-90t45 90z" fill="${c}"/>`;
+ return `<svg class="scene" viewBox="0 0 400 230" role="img" aria-label="İki kişinin iletişim sahnesi"><g class="person">${kisi(85,"#7b52d9","#3b2a55")}</g><g class="person p2">${kisi(315,"#0f9f9a","#7a3b2e")}</g><g class="bubble pop"><rect x="155" y="25" width="90" height="70" rx="26" fill="${r}"/><path d="M175 90l-12 22 32-18z" fill="${r}"/><text x="200" y="74" text-anchor="middle" font-size="40" fill="#fff" font-weight="800">${b}</text></g><text x="200" y="190" text-anchor="middle" font-size="52">${ik}</text></svg>`}
+
+/* =====================================================
+   4) SAYFALAR
+   ===================================================== */
+const SAYFA={};
+const MENU=[["ana","Ana Sayfa"],["akademi","TİD Akademisi"],["senaryolar","Senaryolar"],["oyunlar","Oyunlar"],["iletisim","İletişim"],["farkindalik","Farkındalık"],["kutuphane","Kütüphane"],["panel","Panelim"],["hakkimizda","Hakkımızda"],["kaynakca","Kaynakça"]];
+
+SAYFA.ana=m=>{const g=KELIMELER.filter(w=>POPULER.includes(w.ad))[gunNo()%POPULER.length];
+m.innerHTML=`<section class="hero"><div><p>Türk İşaret Dili ve erişilebilir iletişim platformu</p><h1>Seslerin Ötesinde</h1><p><b>Her işaret bir anlam, her iletişim bir köprü.</b></p><p class="quote" id="soz" aria-live="off">“${SOZLER[0]}”</p><div class="row"><a class="btn" href="#akademi">Öğrenmeye başla</a><a class="btn alt" href="#senaryolar">Senaryoları dene</a></div></div>
+<svg viewBox="0 0 320 300" role="img" aria-label="İki konuşma balonu arasında kurulan köprü"><g class="person"><rect x="20" y="30" width="140" height="100" rx="40" fill="#ffd0a8"/><text x="90" y="100" text-anchor="middle" font-size="50">👀</text></g><g class="person p2"><rect x="165" y="95" width="135" height="100" rx="40" fill="#b8f0e8"/><text x="232" y="164" text-anchor="middle" font-size="50">💬</text></g><path d="M30 265Q160 150 290 265" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M80 233v35M160 208v60M240 233v35" stroke="#fff" stroke-width="5"/></svg></section>
+<div class="grid">${[[KELIMELER.length,"kelime ve harf kartı"],[SENARYOLAR.length,"gerçek hayat senaryosu"],[9,"oyun modu"],[6,"indirilebilir PDF"]].map((x,i)=>`<div class="cat c${i}"><span class="big">${x[0]}</span>${x[1]}</div>`).join("")}</div>
+<h2>Günün işareti</h2><div class="grid">${kart(g)}<div class="card"><h3>Biliyor muydun?</h3><p>Güncel Türk İşaret Dili Sözlüğü, sıklığı en yüksek 2.000 sözcük/kavramı video tabanlı olarak sunuyor.</p><p>WHO, 2050'ye kadar 700 milyondan fazla kişinin engelleyici düzeyde işitme kaybı yaşayacağını tahmin ediyor.</p><a href="#kaynakca">Kaynakları gör</a></div></div>
+<h2>En çok ihtiyaç duyulan kelimeler</h2><p class="soft">Günlük iletişim için seçtiğimiz başlangıç listesi (sıklık istatistiği değildir).</p><div class="chips">${POPULER.map(p=>`<button class="ghost" data-git="${p}">${p}</button>`).join("")}</div>
+<h2>Platformu keşfet</h2><div class="grid">${[["akademi","📖","TİD Akademisi","Ara, filtrele, favorile."],["senaryolar","🎭","Senaryolar","Doğru yaklaşımı yaşayarak öğren."],["oyunlar","🎮","Oyun Merkezi","Puan topla, rozet kazan."],["iletisim","💬","İletişim Rehberi","Sık yapılan hatalardan kaçın."],["farkindalik","🌍","Farkındalık","Haklar ve bilinmeyenler."],["kutuphane","📥","Kütüphane","PDF kaynakları indir."]].map((x,i)=>`<a class="cat c${i%4}" href="#${x[0]}"><span class="big float">${x[1]}</span><h3>${x[2]}</h3>${x[3]}</a>`).join("")}</div>`;
+let i=0;zam=setInterval(()=>{const s=$("#soz");if(s&&!A.calm){s.textContent="“"+SOZLER[++i%SOZLER.length]+"”"}},5000)};
+
+let filtre="Tümü",ara="";
+SAYFA.akademi=m=>{m.innerHTML=`<h2>Türk İşaret Dili Akademisi</h2><p class="soft">Yalnızca TİD esas alınır. İşareti resmî sözlükte izle; düğme kelimeyi kopyalar, sözlüğün arama kutusuna yapıştırabilirsin.</p><label for="ara">Canlı arama</label><input id="ara" type="search" placeholder="Örn. doktor" value="${E(ara)}"><div class="chips" id="chips"></div><p id="say" role="status"></p><div class="grid" id="liste"></div>`;
+const ciz=()=>{$("#chips").innerHTML=["Tümü","Favoriler",...Object.keys(KAT)].map(k=>`<button class="${k===filtre?"":"ghost"}" data-kat="${k}" aria-pressed="${k===filtre}">${k}</button>`).join("");
+const q=ara.toLocaleLowerCase("tr").trim();const l=KELIMELER.filter(w=>(filtre==="Tümü"||(filtre==="Favoriler"?S.fav.includes(w.ad):w.kat===filtre))&&w.ad.toLocaleLowerCase("tr").includes(q));
+$("#say").textContent=l.length+" kart";$("#liste").innerHTML=l.map(kart).join("")||"<p>Sonuç yok. Farklı bir arama dene veya karttan favori ekle.</p>"};
+$("#ara").oninput=e=>{ara=e.target.value;ciz()};$("#chips").onclick=e=>{const k=e.target.dataset.kat;if(k){filtre=k;ciz()}};ciz()};
+
+SAYFA.senaryolar=m=>{m.innerHTML=`<h2>Gerçek Hayat Senaryoları</h2><p class="soft">Bir ortam seç, kararını ver. Sahne, seçimine göre değişir.</p><div class="grid">${SENARYOLAR.map((s,i)=>`<button class="cat c${i%4}" data-s="${i}"><span class="big">${s[1]}</span><h3>${s[0]}</h3>${S.sen.includes(i)?"✓ Tamamlandı":"Hikâyeyi başlat"}</button>`).join("")}</div><div id="sah"></div>`;
+const ac=i=>{const s=SENARYOLAR[i],sec=kar(s[3]);$("#sah").innerHTML=`<div class="card" style="margin-top:1.2rem"><h3>${s[1]} ${s[0]}</h3><div id="svg">${sahne(s[1],null)}</div><p><b>${s[2]}</b></p>${sec.map(o=>`<button class="opt">${o}</button>`).join("")}<div id="son" aria-live="polite"></div></div>`;
+$$("#sah .opt").forEach(b=>b.onclick=()=>{const d=b.textContent===s[3][0];$$("#sah .opt").forEach(x=>{x.disabled=true;if(x.textContent===s[3][0])x.classList.add("good")});if(!d)b.classList.add("bad");$("#svg").innerHTML=sahne(s[1],d);
+if(d&&!S.sen.includes(i)){S.sen.push(i);puan(20)}
+$("#son").innerHTML=`<h3>${d?"Harika seçim!":"Bir daha düşünelim."}</h3><p><b>Doğru yaklaşım:</b> ${s[3][0]} ${s[4]}</p><p><b>Yapılmaması gereken:</b> ${s[5]}</p><p><b>İlgili kelimeler:</b></p><div class="chips">${s[6].map(k=>`<button class="ghost" data-git="${k}">${k}</button>`).join("")}</div><div class="row"><button id="tek" class="ghost">Tekrar dene</button><button id="son2">Sonraki senaryo →</button></div>`;
+$("#tek").onclick=()=>ac(i);$("#son2").onclick=()=>ac((i+1)%SENARYOLAR.length)});
+$("#sah").scrollIntoView({behavior:"smooth"})};
+$$("[data-s]").forEach(b=>b.onclick=()=>ac(+b.dataset.s))};
+
+/* ---------- OYUNLAR ---------- */
+let zam=null;
+const KOLAY=KELIMELER.filter(w=>!["Parmak Alfabesi","Sayılar"].includes(w.kat));
+function bitti(ad,skor,tekrar){clearInterval(zam);S.oyun[ad]=(S.oyun[ad]||0)+1;if(ad==="Çoktan Seçmeli TİD Testi")S.test++;kaydet();
+ $("#alan").innerHTML=`<div class="card pop"><span class="big">🏆</span><h3>${ad} tamamlandı</h3><p>Bu tur: <b>${skor}</b> puan</p><button id="yine">Tekrar oyna</button></div>`;$("#yine").onclick=tekrar}
+function sorular(ad,liste,sure){let i=0,skor=0,kalan=sure;const A_=$("#alan");const tekrar=()=>OYUN[ad]();
+ const sor=()=>{if(i>=liste.length)return bitti(ad,skor,tekrar);const q=liste[i];A_.innerHTML=`<div class="card"><h3>${ad}</h3><p>Soru ${i+1}/${liste.length} · Puan ${skor} ${sure?`· ⏱ <b id="sn">${kalan}</b> sn`:""}</p>${q.ek||""}<p><b>${q.s}</b></p>${kar(q.o).map(o=>`<button class="opt">${o}</button>`).join("")}<p id="gb" aria-live="polite"></p></div>`;
+ $$("#alan .opt").forEach(b=>b.onclick=()=>{const d=b.textContent===q.d;$$("#alan .opt").forEach(x=>{x.disabled=true;if(x.textContent===q.d)x.classList.add("good")});if(d){skor+=10;puan(10)}else b.classList.add("bad");$("#gb").innerHTML=(d?"✅ Doğru! ":"❌ Yanlış. Doğrusu: "+q.d+". ")+(q.a||"")+"<br>";const n=document.createElement("button");n.textContent="Devam →";n.onclick=()=>{i++;sor()};$("#gb").append(n)})};
+ sor();if(sure)zam=setInterval(()=>{kalan--;const e=$("#sn");if(e)e.textContent=kalan;if(kalan<=0)bitti(ad,skor,tekrar)},1000)}
+function eslestir(ad,ciftler,acik){let sec=null,kalan=ciftler.length,skor=0,kilit=false;
+ const k=kar(ciftler.flatMap((c,i)=>[{i,t:c[0]},{i,t:c[1]}]));
+ $("#alan").innerHTML=`<div class="card"><h3>${ad}</h3><p id="gb" aria-live="polite">${acik?"Bir kelimeyi ve anlamını seç.":"Kartları çevirip kelime ile anlamını eşleştir."}</p><div class="tiles">${k.map((c,n)=>`<button class="tile ghost" data-n="${n}" aria-label="Kart ${n+1}">${acik?c.t:"❔"}</button>`).join("")}</div></div>`;
+ $$("#alan .tile").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(kilit||b.disabled||sec===b)return;b.textContent=k[n].t;b.removeAttribute("aria-label");b.classList.remove("ghost");if(!sec){sec=b;return}const o=sec;sec=null;
+ if(k[+o.dataset.n].i===k[n].i){o.disabled=b.disabled=true;skor+=10;puan(10);$("#gb").textContent="✅ Eşleşti!";if(!--kalan)setTimeout(()=>{if(b.isConnected)bitti(ad,skor,()=>OYUN[ad]())},600)}
+ else{kilit=true;$("#gb").textContent="❌ Eşleşmedi, tekrar dene.";setTimeout(()=>{[o,b].forEach((x,j)=>{x.classList.add("ghost");if(!acik){x.textContent="❔";x.setAttribute("aria-label","Kart "+(+x.dataset.n+1))}});kilit=false},900)}})}
+function yazmali(ad,karisik){let i=0,skor=0;const l=kar(KOLAY.filter(w=>!w.ad.includes(" "))).slice(0,5);
+ const sade=s=>s.toLocaleLowerCase("tr").trim();
+ const sor=()=>{if(i>=l.length)return bitti(ad,skor,()=>OYUN[ad]());const w=l[i];let h=w.ad.toLocaleUpperCase("tr"),x=h;for(let t=0;t<20&&x===h;t++)x=kar([...h]).join("");
+ $("#alan").innerHTML=`<div class="card"><h3>${ad}</h3><p>${i+1}/${l.length} · Puan ${skor}</p>${MEDYA[w.ad]?medya(w.ad):`<span class="big float">${w.ik}</span>`}<p><b>İpucu:</b> ${w.anlam}</p>${karisik?`<p class="big">${x}</p>`:`<p class="big">${h[0]} ${"_ ".repeat(h.length-1)}</p>`}<form id="f" class="row"><label for="c">Cevabın</label><input id="c" required autocomplete="off"><button>Kontrol et</button></form><p id="gb" aria-live="polite"></p></div>`;
+ $("#f").onsubmit=e=>{e.preventDefault();const d=sade($("#c").value)===sade(w.ad);if(d){skor+=10;puan(10)}$$("#f input,#f button").forEach(z=>z.disabled=true);$("#gb").textContent=d?"✅ Doğru! ":"❌ Doğrusu: "+w.ad+" ";const n=document.createElement("button");n.textContent="Devam →";n.onclick=()=>{i++;sor()};$("#gb").append(n)}};sor()}
+const ifadeSoru=()=>IFADELER.map(f=>({s:f[0],o:["Doğru","Yanlış"],d:f[1]?"Doğru":"Yanlış",a:f[2]}));
+const testSoru=()=>TEST.map(t=>({s:t[0],o:t[1],d:t[2]}));
+const OYUN={
+"Kelime Tahmin":()=>yazmali("Kelime Tahmin",false),
+"Hafıza Kartları":()=>eslestir("Hafıza Kartları",kar(KOLAY).slice(0,6).map(w=>[w.ik+" "+w.ad,w.anlam]),false),
+"Doğru Cevabı Bul":()=>sorular("Doğru Cevabı Bul",kar(ifadeSoru())),
+"Kelime Eşleştirme":()=>eslestir("Kelime Eşleştirme",kar(KOLAY).slice(0,5).map(w=>[w.ad,w.anlam]),true),
+"Çoktan Seçmeli TİD Testi":()=>sorular("Çoktan Seçmeli TİD Testi",kar(testSoru())),
+"Süreli Yarışma":()=>sorular("Süreli Yarışma",kar([...testSoru(),...ifadeSoru()]),60),
+"Karışık Kelimeler":()=>yazmali("Karışık Kelimeler",true),
+"Günün Sorusu":()=>{const h=[...testSoru(),...ifadeSoru()],q=h[gunNo()%h.length];if(S.gunSoru===bugun()){$("#alan").innerHTML=`<div class="card"><h3>Günün sorusunu bugün yanıtladın ✓</h3><p>${q.s}</p><p><b>Cevap:</b> ${q.d}</p><p>Yarın yeni soruda görüşürüz.</p></div>`;return}
+ sorular("Günün Sorusu",[q]);$$("#alan .opt").forEach(b=>b.addEventListener("click",()=>{S.gunSoru=bugun();kaydet()}))},
+"İşareti Tanı":()=>{const v=KELIMELER.filter(w=>MEDYA[w.ad]);if(v.length<3){$("#alan").innerHTML=`<div class="card"><h3>İşareti Tanı</h3><p>Bu oyun, en az 3 doğrulanmış işaret medyası eklendiğinde açılır (şu an: ${v.length}). Yanlış işaret öğretmemek için uydurma görsel kullanmıyoruz.</p><a class="btn" target="_blank" rel="noopener" href="${SOZLUK}">Resmî sözlükte çalış</a></div>`;return}
+ sorular("İşareti Tanı",kar(v).slice(0,8).map(w=>({s:"Bu işaret hangi kelime?",ek:medya(w.ad),d:w.ad,o:[w.ad,...kar(v.filter(x=>x!==w)).slice(0,2).map(x=>x.ad)]})))}
+};
+SAYFA.oyunlar=m=>{m.innerHTML=`<h2>Oyun Merkezi</h2><p class="soft">Her doğru cevap puan getirir. Toplam puanın: <b id="tp">${S.puan}</b></p><div class="grid">${Object.keys(OYUN).map((o,i)=>`<button class="cat c${i%4}" data-o="${o}"><span class="big">${["🔍","🧠","🎯","🧩","📋","⏱️","🔀","🌟","🎬"][i]}</span><h3>${o}</h3></button>`).join("")}</div><div id="alan" style="margin-top:1.2rem"></div>`;
+$$("[data-o]").forEach(b=>b.onclick=()=>{clearInterval(zam);OYUN[b.dataset.o]();$("#alan").scrollIntoView({behavior:"smooth"})})};
+
+const akor=l=>l.map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join("");
+SAYFA.iletisim=m=>{m.innerHTML=`<h2>Doğru İletişim Rehberi</h2><p class="soft">En iyi kural: varsayma, sor.</p><div class="grid">${[["👋","Dikkat çekmek","Görüş alanına gir, el salla veya omzuna hafifçe dokun."],["❓","Tercihi sormak","İşaret dili mi, yazı mı, dudak okuma mı? Kararı kişiye bırak."],["✍️","Yazılı iletişim","Kısa, açık cümle kur. Telefon notu kullanabilirsin."],["🗣️","Tercümanın rolü","Tercümana değil, sağır kişiye bakarak konuş."],["😊","Yüz ve beden","İşaret dilinde yüz ifadesi anlamın parçasıdır. Göz temasını koru."],["💡","Ortam","Yüzün aydınlık olsun; ağzını kapatma; arkanı dönme."]].map(x=>`<div class="card lift"><span class="big">${x[0]}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("")}</div>
+<h2>Yaygın iletişim hataları</h2>${akor([["Bağırarak konuşmak","İşitmeyi sağlamaz, yüz ifadesini sertleştirir."],["“Boş ver, önemli değil” demek","Kişiyi sohbetin dışında bırakır. Başka yolla yeniden anlat."],["Yakınıyla konuşup kişiyi yok saymak","Muhatap kişinin kendisidir."],["Aynı anda herkesin konuşması","Sırayla konuşmak takibi mümkün kılar."]])}
+<h2>En çok zorlanılan alanlar</h2><div class="card"><p>Kuzey Kıbrıs'ta işitme kaybı olan 20 kişiyle yapılan nitel bir araştırmada katılımcılar hastane, devlet dairesi, banka, restoran ve kafelerde iletişim sorunu yaşadıklarını belirtti. Bankalarda telefonla işlem ayrıca öne çıktı. Küçük bir örneklem olduğu için herkese genellenemez.</p><p>Acil durumlar: Sağır kişiler 112'ye Sağlık Bakanlığı'nın ESİM uygulaması veya Engelsiz 112 üzerinden görüntülü ya da yazılı ulaşabilir.</p></div>`};
+SAYFA.farkindalik=m=>{m.innerHTML=`<h2>Farkındalık Merkezi</h2><h3>Az bilinenler ve yanlış bilinenler</h3>${akor(MITLER)}
+<h2>Haklar ve eşit katılım</h2><div class="grid">${[["⚖️","Ayrımcılık yasağı","5378 sayılı Kanun (md. 4/A) engelliliğe dayalı her türlü ayrımcılığı yasaklar."],["🎓","Eğitim hakkı","5378 sayılı Kanun md. 15'e göre hiçbir gerekçeyle engellilerin eğitim alması engellenemez."],["🤲","İşaret dili","Aynı madde, eğitim ve iletişim için Türk işaret dili sisteminin oluşturulmasını düzenler."],["🧒","Çocuk hakları","BM Çocuk Haklarına Dair Sözleşme md. 23 engelli çocukların onurlu yaşamını ve topluma etkin katılımını, md. 28 eğitim hakkını ele alır."],["🌍","Engelli hakları","BM Engelli Haklarına İlişkin Sözleşme md. 9 erişilebilirlik, md. 24 eğitim, md. 30 kültürel yaşama katılım üzerinedir."],["🤝","Sosyal hizmet","Sosyal hizmet; kişinin kendi kararlarını destekler, hak ve hizmetlere erişim için köprü kurar."]].map(x=>`<div class="card lift"><span class="big">${x[0]}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("")}</div>
+<h2>Destek kanalları</h2><div class="card"><ul><li><a target="_blank" rel="noopener" href="https://ailemtid.aile.gov.tr/">AİLEM Engelsiz İletişim Merkezi</a>: görüntülü işaret dili tercümanlığı desteği</li><li><a target="_blank" rel="noopener" href="https://alo183.aile.gov.tr/">ALO 183 Sosyal Destek</a></li><li><a target="_blank" rel="noopener" href="https://www.turkiye.gov.tr/e-devlette-engel-yok">e-Devlet'te Engel Yok</a></li><li>Acil durum: 112 / ESİM uygulaması</li></ul></div>
+<h2>Önemli günler</h2><div class="card"><p>📅 3 Mart: Dünya Kulak ve İşitme Günü</p><p>📅 23 Eylül: Uluslararası İşaret Dilleri Günü</p></div>`};
+
+/* ---------- PDF (kütüphanesiz, Türkçe karakter destekli) ---------- */
+function tuval(){const c=document.createElement("canvas");c.width=1240;c.height=1754;const x=c.getContext("2d");x.fillStyle="#fffdf9";x.fillRect(0,0,1240,1754);return[c,x]}
+function bant(x,baslik){const g=x.createLinearGradient(0,0,1240,0);g.addColorStop(0,"#5b36b8");g.addColorStop(.55,"#0f8f93");g.addColorStop(1,"#d9536a");x.fillStyle=g;x.fillRect(0,0,1240,220);x.fillStyle="#fff";x.textAlign="left";x.font="bold 30px Georgia";x.fillText("Seslerin Ötesinde",80,75);let f=52;do{x.font="bold "+f+"px Georgia";f-=2}while(x.measureText(baslik).width>1080);x.fillText(baslik,80,160)}
+function sar(x,t,w){const o=[];let s="";for(const k of t.split(" ")){const d=s?s+" "+k:k;if(x.measureText(d).width>w&&s){o.push(s);s=k}else s=d}o.push(s);return o}
+function pdfBelge(baslik,bloklar){const sayfalar=[];let c,x,y;const yeni=()=>{[c,x]=tuval();bant(x,baslik);y=310;sayfalar.push(c)};yeni();
+ for(const [b,t,kutu] of bloklar){x.font="26px Arial";const s=sar(x,t,kutu?700:1080);const h=Math.max(70+s.length*40,kutu?230:0);if(y+h>1640)yeni();x.fillStyle="#5b36b8";x.font="bold 32px Georgia";x.fillText(b,80,y);x.fillStyle="#221d3d";x.font="26px Arial";s.forEach((l,i)=>x.fillText(l,80,y+46+i*40));if(kutu){x.strokeStyle="#0f9f9a";x.setLineDash([12,8]);x.lineWidth=3;x.strokeRect(830,y-30,330,200);x.setLineDash([]);x.font="20px Arial";x.fillText("Onaylı işaret görseli / notum",850,y+5)}y+=h+30}
+ sayfalar.forEach((p,i)=>{const q=p.getContext("2d");q.fillStyle="#5d5878";q.font="20px Arial";q.fillText("Eğitim amaçlıdır. İşaretleri doğrulamak için: tidsozluk.aile.gov.tr",80,1705);q.fillText((i+1)+" / "+sayfalar.length,1110,1705)});return sayfalar}
+function pdfIndir(ad,sayfalar,yatay){const W=yatay?842:595,H=yatay?595:842;const enc=new TextEncoder();const parca=[];let n=0;const ofs=[];const ekle=d=>{const b=typeof d==="string"?enc.encode(d):d;parca.push(b);n+=b.length};
+ const nesne=(i,bas,veri)=>{ofs[i]=n;ekle(i+" 0 obj\n"+bas);if(veri){ekle("\nstream\n");ekle(veri);ekle("\nendstream")}ekle("\nendobj\n")};
+ ekle("%PDF-1.4\n");nesne(1,"<</Type/Catalog/Pages 2 0 R>>");nesne(2,`<</Type/Pages/Count ${sayfalar.length}/Kids[${sayfalar.map((_,i)=>(3+i*3)+" 0 R").join(" ")}]>>`);
+ sayfalar.forEach((c,i)=>{const p=3+i*3,bin=atob(c.toDataURL("image/jpeg",.92).split(",")[1]),img=Uint8Array.from(bin,z=>z.charCodeAt(0)),ic=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+ nesne(p,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${p+2} 0 R>>>>/Contents ${p+1} 0 R>>`);nesne(p+1,`<</Length ${ic.length}>>`,ic);nesne(p+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>`,img)});
+ const x=n,t=3+sayfalar.length*3;ekle(`xref\n0 ${t}\n0000000000 65535 f \n`);for(let i=1;i<t;i++)ekle(String(ofs[i]).padStart(10,"0")+" 00000 n \n");ekle(`trailer\n<</Size ${t}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(parca,{type:"application/pdf"}));a.download=ad+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const kb=ks=>KOLAY.filter(w=>ks.includes(w.ad)).map(w=>[w.ik.length<8?w.ad:w.ad,w.anlam,true]);
+const PDF=[
+["TID-Baslangic-Rehberi","TİD Başlangıç Rehberi","📘",()=>[["TİD nedir?","Türk İşaret Dili, Türkiye'deki Sağır toplumunun kullandığı, kendine özgü dil bilgisi olan görsel bir dildir."],["Nasıl çalışmalı?","Her gün birkaç işaret çalış. Videoyu yavaş izle, yüz ifadesine dikkat et ve bir eğitmenden geri bildirim al."],["Parmak alfabesi","TİD parmak alfabesi iki elle yapılır. Harfleri onaylı kaynaktan öğren."],...kb(["Merhaba","Teşekkür etmek","Evet","Hayır"])]],
+["Gunluk-Iletisim-Rehberi","Günlük İletişim Rehberi","💬",()=>[["Altın kural","Kişiye tercih ettiği iletişim yolunu sor."],["Dikkat çekme","Görüş alanında el salla veya omza hafifçe dokun."],...kb(POPULER)]],
+["Isaret-Calisma-Sayfalari","İşaret Dili Çalışma Sayfaları","✏️",()=>kar(KOLAY).slice(0,12).map(w=>[w.ad,"Anlamı: "+w.anlam+" Resmî sözlükten izle ve kendi notunu kutuya yaz.",true])],
+["Gunluk-Yasam-Senaryolari","Günlük Yaşam Senaryoları","🎭",()=>SENARYOLAR.map(s=>[s[0],s[2]+" Doğru yaklaşım: "+s[3][0]+" Kaçın: "+s[5]])],
+["Mini-Test-Kitapcigi","Mini Test Kitapçığı","📝",()=>[...TEST.map((t,i)=>[(i+1)+". soru",t[0]+" Seçenekler: "+t[1].join(" / ")]),["Cevap anahtarı",TEST.map((t,i)=>(i+1)+") "+t[2]).join("; ")]]],
+["Farkindalik-Rehberi","Farkındalık Rehberi","🌍",()=>[...MITLER,["Haklar","5378 sayılı Kanun engelliliğe dayalı ayrımcılığı yasaklar ve eğitim hakkını güvenceye alır."]]]
+];
+SAYFA.kutuphane=m=>{m.innerHTML=`<h2>Dijital Kütüphane</h2><p class="soft">PDF'ler tarayıcında oluşturulur.</p><div class="grid">${PDF.map((p,i)=>`<div class="card lift"><span class="big float">${p[2]}</span><h3>${p[1]}</h3><button data-p="${i}">⬇ PDF indir</button></div>`).join("")}</div><h2>Resmî görsel kaynaklar</h2><div class="card"><ul><li><a target="_blank" rel="noopener" href="${SOZLUK}">Güncel Türk İşaret Dili Sözlüğü (video)</a></li></ul></div>`;
+$$("[data-p]").forEach(b=>b.onclick=()=>{const p=PDF[+b.dataset.p];pdfIndir(p[0],pdfBelge(p[1],p[3]()));bildir("PDF hazırlandı.")})};
+
+const sart=()=>[["10 kelime öğren",S.ogr.length,10],["3 senaryo tamamla",S.sen.length,3],["2 farklı oyun bitir",Object.keys(S.oyun).length,2]];
+SAYFA.panel=m=>{const oy=Object.values(S.oyun).reduce((a,b)=>a+b,0),bg=S.gun[bugun()]||0;
+const gunler=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return[d.toLocaleDateString("tr-TR",{weekday:"short"}),S.gun[k]||0]});const mx=Math.max(50,...gunler.map(g=>g[1]));
+const cubuk=(l,v,t)=>`<p>${l}: <b>${v}</b>/${t}</p><div class="progress" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${Math.min(v,t)}"><i style="width:${Math.min(100,v/t*100)}%"></i></div>`;
+const rozet=[["🌱","İlk Adım",S.ogr.length>=1],["📚","Kelime Avcısı",S.ogr.length>=10],["🎭","Köprü Kurucu",S.sen.length>=3],["🏅","Senaryo Ustası",S.sen.length>=8],["🎮","Oyun Sever",oy>=5],["⭐","100 Puan",S.puan>=100],["💎","500 Puan",S.puan>=500]];
+const hazir=S.ad&&sart().every(s=>s[1]>=s[2]);
+m.innerHTML=`<h2>${S.ad?E(S.ad)+" için gelişim paneli":"Kişisel Gelişim Paneli"}</h2><p class="soft">Veriler yalnızca bu tarayıcıda saklanır.</p><form id="af" class="card row" novalidate><label for="ad">Adın Soyadın</label><input id="ad" maxlength="40" value="${E(S.ad)}"><button>Kaydet</button><p id="hata" role="alert"></p></form>
+<div class="grid">${[[S.ogr.length,"öğrenilen kelime"],[S.test,"tamamlanan test"],[S.puan,"toplam puan"],[S.sen.length,"tamamlanan senaryo"]].map((x,i)=>`<div class="cat c${i}"><span class="big">${x[0]}</span>${x[1]}</div>`).join("")}</div>
+<div class="grid"><div class="card"><h3>Son 7 gün (puan)</h3><svg viewBox="0 0 280 150" width="100%" role="img" aria-label="${gunler.map(g=>g[0]+" "+g[1]).join(", ")}">${gunler.map((g,i)=>`<rect x="${i*40+8}" y="${125-g[1]/mx*105}" width="24" height="${g[1]/mx*105+2}" rx="6" fill="${["#7b52d9","#14b8a6","#ff6f61","#ff9f4a"][i%4]}"/><text x="${i*40+20}" y="143" text-anchor="middle" font-size="11" fill="currentColor">${g[0]}</text><text x="${i*40+20}" y="${118-g[1]/mx*105}" text-anchor="middle" font-size="10" fill="currentColor">${g[1]}</text>`).join("")}</svg></div>
+<div class="card"><h3>Günlük hedef ve ilerleme</h3>${cubuk("Bugünkü puan",bg,50)}${cubuk("Öğrenilen kart",S.ogr.length,KELIMELER.length)}${cubuk("Senaryo",S.sen.length,8)}</div></div>
+<h2>Rozetler</h2><div class="grid">${rozet.map(r=>`<div class="card badge ${r[2]?"":"off"}"><span class="big">${r[0]}</span><b>${r[1]}</b><p>${r[2]?"Kazanıldı":"Kilitli"}</p></div>`).join("")}</div>
+<h2>Favori kelimeler</h2><div class="chips">${S.fav.map(f=>`<button class="ghost" data-git="${E(f)}">${E(f)}</button>`).join("")||"Henüz favori yok."}</div>
+<h2>Başarı belgesi</h2><div class="card">${sart().map(s=>cubuk(s[0],Math.min(s[1],s[2]),s[2])).join("")}<p class="soft">Bu belge resmî bir eğitim sertifikası değildir.</p><button id="belge" ${hazir?"":"disabled"}>🎓 Belgemi PDF indir</button>${hazir?"":"<p>Belge için adını kaydet ve üç hedefi tamamla.</p>"}</div>
+<p style="margin-top:1rem"><button id="sil" class="ghost">Verilerimi sıfırla</button></p>`;
+$("#af").onsubmit=e=>{e.preventDefault();const v=$("#ad").value.trim();if(!/^[\p{L} .'-]{2,40}$/u.test(v)){$("#hata").textContent="Lütfen en az 2 harfli geçerli bir ad yaz.";return}S.ad=v;kaydet();yonlendir();bildir("Kaydedildi.")};
+$("#belge").onclick=belge;$("#sil").onclick=()=>{if(confirm("Tüm ilerlemen silinsin mi?")){S=structuredClone(BOS);kaydet();yonlendir()}}};
+function belge(){const c=document.createElement("canvas");c.width=1754;c.height=1240;const x=c.getContext("2d");x.fillStyle="#fffaf2";x.fillRect(0,0,1754,1240);
+ ["#6d4bd0","#14b8a6","#ff6f61","#ffb067"].forEach((r,i)=>{x.strokeStyle=r;x.lineWidth=14;x.strokeRect(30+i*20,30+i*20,1694-i*40,1180-i*40)});x.textAlign="center";
+ const yaz=(t,y,f,r)=>{x.font=f;x.fillStyle=r;x.fillText(t,877,y,1450)};yaz("SESLERİN ÖTESİNDE",230,"bold 40px Arial","#0f8f93");yaz("Başarı Belgesi",370,"bold 100px Georgia","#4b2aa8");yaz("Bu belge",470,"34px Arial","#5d5878");yaz(S.ad,590,"italic bold 80px Georgia","#c93f55");
+ yaz("adlı katılımcının erişilebilir iletişim farkındalık etkinliklerini tamamladığını gösterir.",690,"32px Arial","#221d3d");yaz(`${S.ogr.length} kart · ${S.sen.length} senaryo · ${Object.keys(S.oyun).length} farklı oyun · ${S.puan} puan`,780,"bold 32px Arial","#4b2aa8");yaz("Tarih: "+new Date().toLocaleDateString("tr-TR"),900,"30px Arial","#221d3d");yaz("Her işaret bir anlam, her iletişim bir köprü.",1000,"italic 36px Georgia","#0f8f93");yaz("Resmî eğitim sertifikası değildir; işaret dili yeterliliği belgelemez.",1090,"24px Arial","#5d5878");pdfIndir("Basari-Belgesi",[c],true)}
+
+SAYFA.hakkimizda=m=>{m.innerHTML=`<h2>Hakkımızda</h2><div class="grid"><div class="card"><h3>Neden bu proje?</h3><p>İşiten ve Sağır bireyler arasında daha bilinçli, saygılı bir iletişime katkı sunmak ve erişilebilirliğin herkesin sorumluluğu olduğunu hatırlatmak için.</p></div><div class="card"><span class="big">🌷</span><h3>Gülşah Sevil</h3><p>İstanbul Sabahattin Zaim Üniversitesi Sosyal Hizmet lisans öğrencisiyim. Türk İşaret Dili öğrenmeye devam ediyorum ve bu projeyi erişilebilir iletişime katkı sunmak amacıyla hazırladım.</p></div><div class="card"><h3>Doğruluk sözümüz</h3><p>Doğrulanmamış hiçbir el hareketini TİD işareti olarak göstermiyoruz. Hata görürsen resmî sözlüğü esas al.</p></div></div>`};
+const KAYNAK=[["BM Engelli Haklarına İlişkin Sözleşme (tam metin)","https://www.aile.gov.tr/eyhgm/engellilerin-haklarina-iliskin-sozlesme/sozlesme-surumleri-ve-ek-protokol/normal-surum/tam-metin/"],["UNICEF Türkiye, Çocuk Haklarına Dair Sözleşme","https://www.unicef.org/turkiye/cocuk-haklarina-dair-sozlesme"],["Aile ve Sosyal Hizmetler Bakanlığı, Güncel Türk İşaret Dili Sözlüğü",SOZLUK],["Bakanlık: TİD Sözlüğü hakkında","https://aile.gov.tr/btgmd/e-hizmetler-yeni/tid-sozluk"],["5378 sayılı Engelliler Hakkında Kanun","https://aile.gov.tr/eyhgm/mevzuat/ulusal-mevzuat/kanunlar/engelliler-hakkinda-kanun/"],["WHO, Deafness and hearing loss","https://www.who.int/news-room/fact-sheets/detail/deafness-and-hearing-loss"],["Bakanlık SSS: İşitme engellilerde acil sağlık hizmeti (ESİM)","https://aile.gov.tr/sss/engelli-ve-yasli-hizmetleri-genel-mudurlugu/saglik-hizmetleri/q-0006/"],["Karaca & Bayır (2018), Türk İşaret Dili İncelemesi","https://dergipark.org.tr/en/download/article-file/565148"],["İşitme yetersizliği olan bireylerin iletişim güçlükleri araştırması (DergiPark)","https://dergipark.org.tr/tr/download/article-file/3204772"],["Alsancak & Özkan (2024), Sağır Bireylerin Damgalanma Deneyimleri","https://dergipark.org.tr/tr/download/article-file/3485210"]];
+SAYFA.kaynakca=m=>{m.innerHTML=`<h2>Kaynakça ve doğrulama</h2><div class="card"><ul>${KAYNAK.map(k=>`<li><a target="_blank" rel="noopener" href="${k[1]}">${k[0]}</a></li>`).join("")}</ul></div><div class="card" style="margin-top:1rem"><h3>Bilgi ve örnek ayrımı</h3><p>Yasa ve sayısal bilgiler yukarıdaki kaynaklara ve ilgili BM sözleşmelerine dayanır. Senaryolar kurgusal eğitim örnekleridir; iletişim önerileri genel rehberdir, kişinin tercihi önceliklidir.</p><p>Eklenen işaret medyası: <b>${Object.keys(MEDYA).length}</b></p></div>`};
+
+/* =====================================================
+   5) YÖNLENDİRME VE OLAYLAR
+   ===================================================== */
+function yonlendir(){clearInterval(zam);let r=location.hash.slice(1);if(!SAYFA[r])r="ana";const m=$("#icerik");m.style.animation="none";void m.offsetWidth;m.style.animation="";SAYFA[r](m);
+ $("#nav").innerHTML=MENU.map(x=>`<a href="#${x[0]}" ${x[0]===r?'aria-current="page"':""}>${x[1]}</a>`).join("");$("#nav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");document.title=MENU.find(x=>x[0]===r)[1]+" | Seslerin Ötesinde"}
+window.addEventListener("hashchange",()=>{yonlendir();scrollTo(0,0)});
+$("#menuBtn").onclick=e=>e.currentTarget.setAttribute("aria-expanded",$("#nav").classList.toggle("open"));
+$("#a11yBtn").onclick=e=>e.currentTarget.setAttribute("aria-expanded",$("#a11y").classList.toggle("open"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#a11y").classList.remove("open");$("#a11yBtn").setAttribute("aria-expanded","false")}});
+$("#a11y").onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==="theme")A.theme=A.theme==="dark"?"light":"dark";else if(a==="plus")A.size=Math.min(150,A.size+10);else if(a==="minus")A.size=Math.max(80,A.size-10);else if(a==="reset")A={theme:"light",hc:false,size:100,readable:false,calm:false};else A[a]=!A[a];ayarUygula()};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],[data-ogr],[data-git],[data-kopya]");if(!t)return;const d=t.dataset;
+ if(d.kopya!==undefined){if(navigator.clipboard)navigator.clipboard.writeText(d.kopya).then(()=>bildir("“"+d.kopya+"” kopyalandı; sözlükte arayabilirsin.")).catch(()=>{});return}
+ if(d.git){ara=d.git;filtre="Tümü";if(location.hash==="#akademi"){yonlendir();scrollTo(0,0)}else location.hash="akademi";return}
+ const ad=d.fav||d.ogr,l=d.fav?S.fav:S.ogr,i=l.indexOf(ad);
+ if(i>-1)l.splice(i,1);else{l.push(ad);if(d.ogr){const k="p_"+ad;if(!S[k]){S[k]=1;puan(5)}}}kaydet();
+ const on=l.includes(ad);t.textContent=d.fav?(on?"★ Favoride":"☆ Favori"):(on?"✓ Öğrenildi":"Öğrendim");t.setAttribute("aria-pressed",on)});
+if(/^https:\/\/github\.com\//.test(AYAR.github))$("#gh").innerHTML=`· <a href="${E(AYAR.github)}" target="_blank" rel="noopener">GitHub</a>`;
+ayarUygula();yonlendir();
+</script>
 </body>
 </html>
